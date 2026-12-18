@@ -1,0 +1,150 @@
+/* App */
+"app.name" = "Waqtu";
+"app.tagline" = "Pengingat waktu shalat yang lembut dan fokus tenang untuk Mac Anda.";
+
+/* Prayer names */
+"prayer.imsak" = "Imsak";
+"prayer.fajr" = "Subuh";
+"prayer.sunrise" = "Terbit";
+"prayer.dhuha" = "Dhuha";
+"prayer.dhuhr" = "Dzuhur";
+"prayer.jumuah" = "Jumatan";
+"prayer.asr" = "Ashar";
+"prayer.maghrib" = "Maghrib";
+"prayer.isha" = "Isya";
+
+/* Pill & Card */
+"pill.focus" = "Fokus";
+"pill.rest" = "Istirahat";
+"pill.long_rest" = "Istirahat Panjang";
+"pill.start" = "Mulai";
+"pill.pause" = "Jeda";
+"pill.resume" = "Lanjut";
+"pill.reset" = "Ulang";
+"pill.undo" = "Batalkan";
+"pill.close" = "Tutup";
+"pill.quit" = "Keluar";
+"pill.settings" = "Pengaturan";
+"pill.today" = "Hari ini";
+"pill.in_minutes" = "%d menit lagi";
+"pill.in_hours_minutes" = "%dj %dm lagi";
+"pill.in_less_than_min" = "<1 menit lagi";
+"pill.task_placeholder" = "Sedang mengerjakan apa? (opsional)";
+"pill.sessions_today" = "Hari ini: %d selesai";
+"pill.muted_until" = "Hening sampai %@";
+"pill.muted_indefinitely" = "Hening sampai suara dinyalakan lagi";
+"pill.unmute" = "Nyalakan suara";
+"pill.city_tz_note" = "Waktu setempat di %@";
+
+/* Prayer-time card & Overlap */
+"alert.time_for" = "Waktunya %@";
+"alert.going_to_pray" = "Saya mau shalat";
+"alert.ok" = "OK";
+"alert.welcome_back" = "Selamat datang kembali. Lanjut fokus?";
+"alert.pre_reminder" = "%@ %d menit lagi";
+"alert.missed_title" = "%@ pukul %@ telah lewat";
+"alert.missed_body" = "Mac sedang tidur saat waktu shalat tiba.";
+"alert.focus_done_title" = "Sesi fokus selesai!";
+"alert.focus_done_body" = "Bagus! Waktunya istirahat %d menit.";
+"alert.rest_done_title" = "Istirahat selesai";
+"alert.rest_done_body" = "Siap mulai sesi fokus berikutnya?";
+
+"overlap.message" = "%@ pukul %@, %d menit sebelum fokus selesai.";
+"overlap.trim" = "Berhenti pukul %@";
+"overlap.keep" = "Tetap %d menit";
+
+/* Context Menu & Menu Bar */
+"menu.show_pill" = "Tampilkan Pil Mengambang";
+"menu.hide_pill" = "Sembunyikan ke Menu Bar";
+"menu.pin_top" = "Selalu di Atas";
+"menu.pin_desktop" = "Tempel di Wallpaper Desktop";
+"menu.size" = "Ukuran Pil";
+"menu.mute_1h" = "Hening 1 jam";
+"menu.mute_next" = "Hening sampai shalat berikutnya";
+"menu.mute_forever" = "Hening sampai saya nyalakan";
+"menu.unmute" = "Nyalakan Suara";
+"menu.settings" = "Pengaturan…";
+"menu.about" = "Tentang Waqtu";
+"menu.quit" = "Keluar dari Waqtu";
+
+/* Sizes */
+"size.small" = "S";
+"size.medium" = "M";
+"size.large" = "L";
+"size.xlarge" = "XL";
+
+/* Settings (Simple First) */
+"settings.title" = "Pengaturan";
+"settings.location" = "Lokasi";
+"settings.use_my_location" = "Gunakan lokasi saya";
+"settings.search_city" = "Cari kota…";
+"settings.locating" = "Mencari lokasi Anda…";
+"settings.location_denied" = "Akses lokasi mati. Ketik nama kota atau pilih dari daftar.";
+"settings.sound" = "Suara pengingat";
+"settings.sound_chime" = "Lonceng lembut";
+"settings.sound_silent" = "Cahaya hening";
+"settings.test_chime" = "Tes suara";
+"settings.preview_alert" = "Tes kartu";
+"settings.remind_before" = "Ingatkan sebelumnya";
+"settings.off" = "Mati";
+"settings.minutes_short" = "%d mnt";
+"settings.jumuah_before" = "Pengingat Jumatan (Jumat)";
+"settings.focus_length" = "Durasi fokus";
+"settings.focus_custom" = "Kustom";
+"settings.focus_minutes" = "Fokus (mnt)";
+"settings.rest_minutes" = "Istirahat (mnt)";
+"settings.long_rest_minutes" = "Istirahat panjang (mnt)";
+"settings.smart_guard" = "Jeda fokus otomatis saat waktu shalat";
+"settings.size" = "Ukuran pil";
+"settings.solid_bg" = "Latar solid (lebih mudah dibaca)";
+"settings.opacity" = "Kejelasan latar";
+"settings.advanced" = "Lanjutan";
+"settings.calc_method" = "Metode perhitungan";
+"settings.asr_school" = "Mazhab Ashar";
+"settings.asr_shafii" = "Syafi'i / Standar";
+"settings.asr_hanafi" = "Hanafi";
+"settings.high_lat" = "Aturan lintang tinggi";
+"settings.high_lat_auto" = "Otomatis";
+"settings.high_lat_mid" = "Pertengahan Malam";
+"settings.high_lat_seventh" = "Sepertujuh Malam";
+"settings.high_lat_angle" = "Sudut Fajar/Isya";
+"settings.minute_offsets" = "Penyesuaian menit (ihtiyat)";
+"settings.optional_times" = "Waktu tambahan";
+"settings.time_format" = "Format jam";
+"settings.time_system" = "Ikuti sistem";
+"settings.time_24" = "24 jam (15:12)";
+"settings.time_12" = "12 jam (3:12 PM)";
+"settings.pin_mode" = "Posisi pil";
+"settings.open_at_login" = "Buka Waqtu saat Mac dinyalakan";
+"settings.show_dock_icon" = "Tampilkan ikon di Dock";
+"settings.disclaimer" = "Waktu shalat dihitung secara astronomis. Silakan sesuaikan dengan jadwal masjid setempat atau Kemenag RI.";
+
+/* Onboarding */
+"onboarding.step1.title" = "Di mana lokasi Anda?";
+"onboarding.step1.subtitle" = "Kami hanya butuh kota Anda untuk menghitung waktu shalat secara offline di Mac Anda.";
+"onboarding.step2.title" = "Bagaimana cara mengingatkannya?";
+"onboarding.step2.subtitle" = "Pilih lonceng lembut atau cahaya hening. Bisa diubah kapan saja.";
+"onboarding.step2.notif_note" = "Izinkan notifikasi macOS agar pengingat tetap muncul saat pil disembunyikan.";
+"onboarding.step2.allow_notif" = "Izinkan Notifikasi";
+"onboarding.step3.title" = "Semua siap!";
+"onboarding.step3.hint1" = "Jadwal shalat berikutnya selalu ada di sisi kiri pil.";
+"onboarding.step3.hint2" = "Klik ▶ di sisi kanan untuk mulai sesi Fokus yang tenang.";
+"onboarding.step3.hint3" = "Klik pil kapan saja untuk melihat jadwal lengkap hari ini.";
+"onboarding.back" = "Kembali";
+"onboarding.next" = "Lanjut";
+"onboarding.finish" = "Mulai gunakan Waqtu";
+
+/* About */
+"about.version" = "Versi %@";
+"about.privacy" = "Perhitungan shalat 100% offline. Tanpa pelacakan. Data tetap di Mac Anda.";
+"about.acknowledgements" = "Lisensi & Kredit";
+"about.adhan_credit" = "Perhitungan waktu shalat menggunakan Adhan-Swift (Lisensi MIT, Copyright © 2016 Batoul Apps).";
+
+/* Accessibility */
+"a11y.next_prayer" = "Shalat berikutnya: %@ pukul %@";
+"a11y.start_focus" = "Mulai waktu fokus";
+"a11y.pause_focus" = "Jeda waktu fokus, tersisa %@";
+"a11y.mute" = "Bisukan suara pengingat";
+"a11y.unmute" = "Nyalakan suara pengingat";
+"a11y.expand" = "Buka jadwal dan fokus";
+"a11y.collapse" = "Kecilkan kembali ke pil";

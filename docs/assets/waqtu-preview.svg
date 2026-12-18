@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" role="img" aria-label="Waqtu macOS floating pill, expanded schedule card, and prayer-time reminder preview">
+  <defs>
+    <linearGradient id="wallpaper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="48%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#134e4a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="22%" cy="28%" r="42%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="78%" cy="76%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <style>
+      .f { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", sans-serif; }
+      .mono { font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+
+  <!-- macOS dusk wallpaper canvas -->
+  <rect width="920" height="520" rx="22" fill="url(#wallpaper)"/>
+  <rect width="920" height="520" rx="22" fill="url(#glow1)"/>
+  <rect width="920" height="520" rx="22" fill="url(#glow2)"/>
+
+  <!-- Subtle macOS Menu Bar -->
+  <rect x="0" y="0" width="920" height="28" rx="0" fill="#0b1120" fill-opacity="0.62"/>
+  <text x="20" y="18" fill="#e2e8f0" font-size="12" font-weight="700" class="f">  Waqtu</text>
+  <text x="802" y="18" fill="#fbbf24" font-size="12" font-weight="600" class="f mono">☀ 15:12</text>
+  <text x="862" y="18" fill="#cbd5e1" font-size="12" font-weight="500" class="f mono">14:34</text>
+
+  <!-- LEFT COLUMN LABEL: Floating Pill -->
+  <text x="58" y="76" fill="#94a3b8" font-size="12" font-weight="600" letter-spacing="0.8" class="f">FLOATING DESKTOP PILL (ALWAYS ON TOP)</text>
+
+  <!-- Pill 1: Focusing State -->
+  <g filter="url(#shadow)" transform="translate(56, 94)">
+    <rect width="340" height="54" rx="27" fill="#131926" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2"/>
+    <!-- Prayer Icon + Clock Only -->
+    <circle cx="28" cy="24" r="7" fill="#fb923c" fill-opacity="0.22"/>
+    <circle cx="28" cy="24" r="4" fill="#fb923c"/>
+    <text x="44" y="29" fill="#f8fafc" font-size="15" font-weight="700" class="f mono">Ashar 15:12</text>
+    <!-- Divider -->
+    <rect x="150" y="12" width="1" height="24" fill="#ffffff" fill-opacity="0.16"/>
+    <!-- Focus Ring -->
+    <circle cx="174" cy="24" r="9" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.5"/>
+    <circle cx="174" cy="24" r="9" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-dasharray="38 57" stroke-linecap="round" transform="rotate(-90 174 24)"/>
+    <text x="192" y="29" fill="#f8fafc" font-size="15" font-weight="600" class="f mono">18:42</text>
+    <!-- Pause Button -->
+    <rect x="258" y="10" width="28" height="28" rx="8" fill="#fb923c" fill-opacity="0.18"/>
+    <rect x="268" y="18" width="3" height="12" rx="1" fill="#fb923c"/>
+    <rect x="274" y="18" width="3" height="12" rx="1" fill="#fb923c"/>
+    <!-- Mute Bell -->
+    <circle cx="308" cy="24" r="13" fill="#ffffff" fill-opacity="0.06"/>
+    <text x="302" y="29" fill="#cbd5e1" font-size="13" class="f">🔔</text>
+    <!-- Centered bottom expand chevron -->
+    <path d="M162 45 L170 49 L178 45" fill="none" stroke="#cbd5e1" stroke-opacity="0.72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Pill 2: Idle / Rest State -->
+  <g filter="url(#shadow)" transform="translate(56, 166)">
+    <rect width="340" height="54" rx="27" fill="#131926" fill-opacity="0.82" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2"/>
+    <circle cx="28" cy="24" r="7" fill="#f87171" fill-opacity="0.22"/>
+    <circle cx="28" cy="24" r="4" fill="#f87171"/>
+    <text x="44" y="29" fill="#f8fafc" font-size="15" font-weight="700" class="f mono">Maghrib 18:05</text>
+    <rect x="164" y="12" width="1" height="24" fill="#ffffff" fill-opacity="0.16"/>
+    <circle cx="186" cy="24" r="9" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="45 57" stroke-linecap="round" transform="rotate(-90 186 24)"/>
+    <text x="203" y="29" fill="#a7f3d0" font-size="14" font-weight="600" class="f mono">Rest 04:10</text>
+    <circle cx="308" cy="24" r="13" fill="#ffffff" fill-opacity="0.06"/>
+    <text x="302" y="29" fill="#cbd5e1" font-size="13" class="f">🔔</text>
+    <path d="M162 45 L170 49 L178 45" fill="none" stroke="#cbd5e1" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- LEFT BOTTOM: Prayer-Time Card -->
+  <text x="58" y="264" fill="#94a3b8" font-size="12" font-weight="600" letter-spacing="0.8" class="f">PRAYER-TIME ARRIVAL CARD</text>
+
+  <g filter="url(#shadow)" transform="translate(56, 280)">
+    <rect width="340" height="202" rx="18" fill="#131926" fill-opacity="0.90" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1.5"/>
+    <!-- Drag handle -->
+    <rect x="152" y="9" width="36" height="4" rx="2" fill="#94a3b8" fill-opacity="0.45"/>
+    <!-- Icon -->
+    <circle cx="170" cy="48" r="20" fill="#fb7185" fill-opacity="0.18"/>
+    <text x="157" y="55" font-size="22" class="f">🌇</text>
+    <!-- Title & time -->
+    <text x="170" y="96" text-anchor="middle" fill="#f8fafc" font-size="19" font-weight="700" class="f">It's time for Maghrib</text>
+    <text x="170" y="122" text-anchor="middle" fill="#cbd5e1" font-size="16" font-weight="600" class="f mono">18:05</text>
+    <!-- Buttons -->
+    <rect x="18" y="142" width="198" height="42" rx="12" fill="#f43f5e"/>
+    <text x="117" y="168" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700" class="f">I'm going to pray</text>
+    <rect x="226" y="142" width="96" height="42" rx="12" fill="#ffffff" fill-opacity="0.10"/>
+    <text x="274" y="168" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600" class="f">OK</text>
+  </g>
+
+  <!-- RIGHT COLUMN: Expanded Card -->
+  <text x="488" y="76" fill="#94a3b8" font-size="12" font-weight="600" letter-spacing="0.8" class="f">EXPANDED SCHEDULE &amp; FOCUS CARD</text>
+
+  <g filter="url(#shadow)" transform="translate(486, 92)">
+    <rect width="376" height="390" rx="18" fill="#131926" fill-opacity="0.90" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2"/>
+    <!-- Drag handle -->
+    <rect x="170" y="9" width="36" height="4" rx="2" fill="#94a3b8" fill-opacity="0.45"/>
+
+    <!-- Header -->
+    <text x="20" y="38" fill="#f8fafc" font-size="13" font-weight="700" class="f">Today · Friday, 18 Dec</text>
+    <text x="356" y="38" text-anchor="end" fill="#94a3b8" font-size="12" font-weight="600" class="f">Jakarta ⌄</text>
+    <rect x="20" y="50" width="336" height="1" fill="#ffffff" fill-opacity="0.10"/>
+
+    <!-- Schedule rows -->
+    <text x="24" y="74" fill="#94a3b8" font-size="13" class="f">🌅  Subuh</text>
+    <text x="180" y="74" fill="#94a3b8" font-size="13" class="f mono">04:21</text>
+    <text x="352" y="74" text-anchor="end" fill="#64748b" font-size="12" class="f">✓</text>
+
+    <text x="24" y="100" fill="#94a3b8" font-size="13" class="f">☀  Jumu'ah</text>
+    <text x="180" y="100" fill="#94a3b8" font-size="13" class="f mono">11:49</text>
+    <text x="352" y="100" text-anchor="end" fill="#64748b" font-size="12" class="f">✓</text>
+
+    <!-- Highlighted next prayer -->
+    <rect x="16" y="110" width="344" height="32" rx="10" fill="#fb923c" fill-opacity="0.16"/>
+    <text x="24" y="131" fill="#f8fafc" font-size="14" font-weight="700" class="f">🌤  Ashar</text>
+    <text x="180" y="131" fill="#f8fafc" font-size="14" font-weight="700" class="f mono">15:12</text>
+    <text x="348" y="131" text-anchor="end" fill="#fb923c" font-size="12" font-weight="700" class="f">in 38 min</text>
+
+    <text x="24" y="162" fill="#e2e8f0" font-size="13" class="f">🌇  Maghrib</text>
+    <text x="180" y="162" fill="#e2e8f0" font-size="13" class="f mono">18:05</text>
+
+    <text x="24" y="188" fill="#e2e8f0" font-size="13" class="f">🌙  Isya</text>
+    <text x="180" y="188" fill="#e2e8f0" font-size="13" class="f mono">19:19</text>
+
+    <rect x="20" y="202" width="336" height="1" fill="#ffffff" fill-opacity="0.10"/>
+
+    <!-- Focus Section -->
+    <circle cx="52" cy="244" r="24" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="4.5"/>
+    <circle cx="52" cy="244" r="24" fill="none" stroke="#fb923c" stroke-width="4.5" stroke-dasharray="105 151" stroke-linecap="round" transform="rotate(-90 52 244)"/>
+    <text x="52" y="249" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" class="f mono">18:42</text>
+
+    <text x="92" y="238" fill="#f8fafc" font-size="16" font-weight="700" class="f">Focus</text>
+    <text x="92" y="257" fill="#94a3b8" font-size="12" class="f">Write release notes</text>
+
+    <!-- Primary + Reset buttons -->
+    <rect x="20" y="280" width="232" height="38" rx="11" fill="#fb923c"/>
+    <text x="136" y="304" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700" class="f">Pause</text>
+    <rect x="262" y="280" width="94" height="38" rx="11" fill="#ffffff" fill-opacity="0.10"/>
+    <text x="309" y="304" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600" class="f">Reset</text>
+
+    <!-- Presets & Today count -->
+    <rect x="20" y="328" width="48" height="22" rx="6" fill="#fb923c" fill-opacity="0.22"/>
+    <text x="44" y="343" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700" class="f">25/5</text>
+    <rect x="74" y="328" width="48" height="22" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+    <text x="98" y="343" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600" class="f">50/10</text>
+    <text x="356" y="343" text-anchor="end" fill="#94a3b8" font-size="11" font-weight="600" class="f">Today: 3 done ●●●○</text>
+
+    <!-- Footer + Collapse chevron -->
+    <rect x="20" y="357" width="336" height="1" fill="#ffffff" fill-opacity="0.10"/>
+    <text x="20" y="376" fill="#94a3b8" font-size="12" font-weight="600" class="f">⚙ Settings</text>
+    <path d="M180 375 L188 370 L196 375" fill="none" stroke="#cbd5e1" stroke-opacity="0.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="304" y="376" text-anchor="end" fill="#f87171" font-size="12" font-weight="600" class="f">⏻ Quit</text>
+    <text x="356" y="376" text-anchor="end" fill="#94a3b8" font-size="12" font-weight="600" class="f">✕ Close</text>
+  </g>
+</svg>

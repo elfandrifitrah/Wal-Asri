@@ -1,0 +1,141 @@
+<div align="center">
+
+<img src="docs/assets/waqtu-icon.png" alt="Waqtu App Icon" width="108" height="108" />
+
+# Waqtu
+
+**A calm, ultra-lightweight macOS floating pill for Islamic prayer (Shalat) reminders and Shalat-aware Focus.**
+
+[![macOS 14+](https://img.shields.io/badge/macOS-14%20Sonoma%2B-0f172a?logo=apple&logoColor=white)](https://github.com/elfandrifitrah/waqtu)
+[![Universal Binary](https://img.shields.io/badge/Arch-Apple%20Silicon%20%26%20Intel-1e3a8a)](#install)
+[![Swift 6](https://img.shields.io/badge/Swift-6.0-f97316?logo=swift&logoColor=white)](Package.swift)
+[![Idle Memory](https://img.shields.io/badge/Idle%20RAM-~18%20MB-15803d)](#performance)
+[![Privacy](https://img.shields.io/badge/Tracking-Zero%20%7C%20Offline-0d9488)](docs/PRIVACY_POLICY.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-475569)](LICENSE)
+
+[Install](#install) · [Features](#features) · [Performance](#performance) · [Shortcuts](#shortcuts--controls) · [Build from Source](#build--verify-locally)
+
+</div>
+
+---
+
+<p align="center">
+  <img src="docs/assets/waqtu-preview.svg" alt="Waqtu Floating Pill, Expanded Schedule, and Prayer-Time Card Preview" width="880" />
+</p>
+
+## Install
+
+Requires **macOS 14 Sonoma or newer** (Universal binary — works natively on Apple Silicon M1–M4 and Intel Macs).
+
+### Option 1 — One-Command Terminal Install (Recommended)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash
+```
+
+This downloads and verifies the Universal DMG (`1.9 MB`), installs `Waqtu.app` to `/Applications`, clears quarantine, and launches Waqtu.
+
+### Option 2 — Direct DMG Download
+
+Download [`releases/Waqtu-1.0.0.dmg`](https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/releases/Waqtu-1.0.0.dmg), double-click it, and drag **Waqtu** into **Applications**.
+
+### Option 3 — Build from Source via Terminal
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash -s -- --from-source
+```
+
+---
+
+## Features
+
+| | |
+|---|---|
+| **Floating Desktop Pill** | Compact frosted-glass pill that floats across all Spaces and full-screen apps without stealing keyboard focus. Pin it **Always on Top**, **Desktop Wallpaper level**, or hide to the **Menu Bar**. |
+| **Shalat-Aware Focus** | Plain-language **Focus / Rest** timer with a Core Animation progress ring. Warns if a session overlaps an upcoming Fardhu prayer (offering to trim to prayer time) and auto-pauses when prayer arrives. |
+| **100% Offline Prayer Math** | Powered by pinned [Adhan-Swift 1.5.0](https://github.com/batoulapps/adhan-swift). Defaults to **Kemenag RI**, plus MUIS, JAKIM, MWL, ISNA, Umm al-Qura, Egyptian, Karachi, Turkey, Dubai, high-latitude rules, Friday **Jumu'ah** early reminder, optional Imsak/Sunrise/Dhuha, and ±30 min offsets. |
+| **Clear for Every Age** | Designed to be understood at a glance by kids and grandparents alike: **SF Pro Rounded**, monospaced digits, prayer icons + names + soft colors, **S / M / L / XL** sizing, Solid Background mode, VoiceOver support, and **English + Bahasa Indonesia**. |
+| **Respectful Alerts** | Configurable pre-reminder + on-time arrival card with a self-made gentle chime or silent visual glow, timed **Mute** (1 hour / next prayer / indefinite), and **late-wake silence** if your Mac was asleep. |
+| **Private & Sandboxed** | macOS **App Sandbox** + Hardened Runtime with exact least-privilege entitlements, reduced-accuracy one-shot location rounded to 2 decimals, `PrivacyInfo.xcprivacy` (`Data Not Collected`), and zero analytics. |
+
+---
+
+## Performance
+
+The always-on pill and menu bar are built in **plain AppKit + Core Animation** with event-driven one-shot timers (zero polling when idle). Settings, Onboarding, and About use **SwiftUI**, instantiated lazily on open and released on close.
+
+| Metric | Budget | Verified Result (Apple Silicon) |
+|---|---|---|
+| **Idle memory (pill only)** | `< 25 MB` | **`18.0 MB`** physical footprint (`footprint`) |
+| **Idle CPU** | `~0%` | **`0.0%`** (zero wakeups between events) |
+| **Universal DMG size** | `< 5 MB` | **`1.9 MB`** (`arm64` + `x86_64`) |
+| **Core logic test suite** | All passing | **`34 / 34`** assertions passing |
+| **Sandbox & Privacy audit** | Least privilege | **`PASS`** (`scripts/check_entitlements.sh`) |
+
+---
+
+## Shortcuts & Controls
+
+| Action | Result |
+|---|---|
+| **Click pill / `⌄`** | Expand today's prayer schedule & Focus card |
+| **Click `⌃`, `✕ Close`, or `Esc`** | Collapse back to pill |
+| **Drag pill or card** | Move anywhere on screen (remembers position) |
+| **`Space`** *(card open)* | Start / Pause Focus |
+| **`Ctrl + Option + P`** | Toggle floating pill visibility |
+| **Right-click pill / Menu Bar / Dock** | Size, Pin mode, Mute, Settings (`⌘,`), Quit (`⌘Q`) |
+
+---
+
+## Build & Verify Locally
+
+<details>
+<summary>Commands for building, testing, auditing entitlements, and creating a DMG</summary>
+
+```bash
+git clone https://github.com/elfandrifitrah/waqtu.git
+cd waqtu
+
+# Run core domain unit tests (34 assertions)
+swift run ShalatCoreTestRunner
+
+# Build Waqtu.app for your current Mac architecture
+bash scripts/bundle_app.sh
+
+# Build Universal Waqtu.app (arm64 + x86_64) and package Waqtu-1.0.0.dmg
+bash scripts/create_dmg.sh
+
+# Audit exact least-privilege App Sandbox entitlements & PrivacyInfo.xcprivacy
+bash scripts/check_entitlements.sh
+
+# Verify bundle size, steady-state idle memory, and idle CPU
+bash scripts/measure.sh
+```
+
+</details>
+
+<details>
+<summary>First launch note (macOS Gatekeeper for manual DMG installs)</summary>
+
+If you downloaded the `.dmg` manually in a browser instead of using `install.sh`, macOS Gatekeeper may warn on first launch because this community build is ad-hoc signed rather than notarized:
+1. Drag `Waqtu.app` into **Applications**, attempt to open it once, then go to **System Settings → Privacy & Security → Open Anyway**, **or**
+2. Run `xattr -cr /Applications/Waqtu.app` in Terminal.
+
+</details>
+
+<details>
+<summary>Uninstall</summary>
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/uninstall.sh | bash
+```
+
+</details>
+
+---
+
+## Privacy & Acknowledgements
+
+- **Privacy Policy:** [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) — No servers, no telemetry, no accounts.
+- **Prayer Time Math:** Powered by [Adhan-Swift](https://github.com/batoulapps/adhan-swift) (MIT License, Copyright © 2016 Batoul Apps).
+- **Disclaimer:** Prayer times are calculated mathematically; please verify with your local mosque or regional authority (e.g. Kemenag RI) and adjust minute offsets under **Settings → Advanced** if needed.

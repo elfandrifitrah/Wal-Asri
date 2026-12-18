@@ -1,0 +1,150 @@
+/* App */
+"app.name" = "Waqtu";
+"app.tagline" = "Gentle prayer reminders and calm focus for your Mac.";
+
+/* Prayer names */
+"prayer.imsak" = "Imsak";
+"prayer.fajr" = "Fajr";
+"prayer.sunrise" = "Sunrise";
+"prayer.dhuha" = "Dhuha";
+"prayer.dhuhr" = "Dhuhr";
+"prayer.jumuah" = "Jumu'ah";
+"prayer.asr" = "Asr";
+"prayer.maghrib" = "Maghrib";
+"prayer.isha" = "Isha";
+
+/* Pill & Card */
+"pill.focus" = "Focus";
+"pill.rest" = "Rest";
+"pill.long_rest" = "Long Rest";
+"pill.start" = "Start";
+"pill.pause" = "Pause";
+"pill.resume" = "Resume";
+"pill.reset" = "Reset";
+"pill.undo" = "Undo";
+"pill.close" = "Close";
+"pill.quit" = "Quit";
+"pill.settings" = "Settings";
+"pill.today" = "Today";
+"pill.in_minutes" = "in %d min";
+"pill.in_hours_minutes" = "in %dh %dm";
+"pill.in_less_than_min" = "in <1 min";
+"pill.task_placeholder" = "What are you working on? (optional)";
+"pill.sessions_today" = "Today: %d done";
+"pill.muted_until" = "Muted until %@";
+"pill.muted_indefinitely" = "Muted until you turn sound back on";
+"pill.unmute" = "Unmute";
+"pill.city_tz_note" = "Local time in %@";
+
+/* Prayer-time card & Overlap */
+"alert.time_for" = "It's time for %@";
+"alert.going_to_pray" = "I'm going to pray";
+"alert.ok" = "OK";
+"alert.welcome_back" = "Welcome back. Continue focus?";
+"alert.pre_reminder" = "%@ in %d min";
+"alert.missed_title" = "%@ was at %@";
+"alert.missed_body" = "Your Mac was asleep at prayer time.";
+"alert.focus_done_title" = "Focus complete!";
+"alert.focus_done_body" = "Nice work. Time for a %d-minute rest.";
+"alert.rest_done_title" = "Rest finished";
+"alert.rest_done_body" = "Ready for your next focus session?";
+
+"overlap.message" = "%@ is at %@, %d min before your focus would end.";
+"overlap.trim" = "Stop at %@";
+"overlap.keep" = "Keep %d min";
+
+/* Context Menu & Menu Bar */
+"menu.show_pill" = "Show Floating Pill";
+"menu.hide_pill" = "Hide Pill to Menu Bar";
+"menu.pin_top" = "Keep on Top";
+"menu.pin_desktop" = "Pin to Desktop Wallpaper";
+"menu.size" = "Pill Size";
+"menu.mute_1h" = "Mute for 1 hour";
+"menu.mute_next" = "Mute until next prayer";
+"menu.mute_forever" = "Mute until I turn it on";
+"menu.unmute" = "Turn Sound On";
+"menu.settings" = "Settings…";
+"menu.about" = "About Waqtu";
+"menu.quit" = "Quit Waqtu";
+
+/* Sizes */
+"size.small" = "S";
+"size.medium" = "M";
+"size.large" = "L";
+"size.xlarge" = "XL";
+
+/* Settings (Simple First) */
+"settings.title" = "Settings";
+"settings.location" = "Location";
+"settings.use_my_location" = "Use my location";
+"settings.search_city" = "Search city…";
+"settings.locating" = "Finding your location…";
+"settings.location_denied" = "Location access is off. Type a city name or choose one below.";
+"settings.sound" = "Reminder sound";
+"settings.sound_chime" = "Chime";
+"settings.sound_silent" = "Silent glow";
+"settings.test_chime" = "Test chime";
+"settings.preview_alert" = "Preview card";
+"settings.remind_before" = "Remind me before";
+"settings.off" = "Off";
+"settings.minutes_short" = "%d min";
+"settings.jumuah_before" = "Friday Jumu'ah reminder";
+"settings.focus_length" = "Focus length";
+"settings.focus_custom" = "Custom";
+"settings.focus_minutes" = "Focus (min)";
+"settings.rest_minutes" = "Rest (min)";
+"settings.long_rest_minutes" = "Long rest (min)";
+"settings.smart_guard" = "Pause focus at prayer time";
+"settings.size" = "Pill size";
+"settings.solid_bg" = "Solid background (easier to read)";
+"settings.opacity" = "Background opacity";
+"settings.advanced" = "Advanced";
+"settings.calc_method" = "Calculation method";
+"settings.asr_school" = "Asr calculation";
+"settings.asr_shafii" = "Shafi'i / Standard";
+"settings.asr_hanafi" = "Hanafi";
+"settings.high_lat" = "Far-north / far-south rule";
+"settings.high_lat_auto" = "Automatic";
+"settings.high_lat_mid" = "Middle of the Night";
+"settings.high_lat_seventh" = "One-Seventh of Night";
+"settings.high_lat_angle" = "Twilight Angle";
+"settings.minute_offsets" = "Minute adjustments (ihtiyat)";
+"settings.optional_times" = "Extra times to show";
+"settings.time_format" = "Clock format";
+"settings.time_system" = "System default";
+"settings.time_24" = "24-hour (15:12)";
+"settings.time_12" = "12-hour (3:12 PM)";
+"settings.pin_mode" = "Floating placement";
+"settings.open_at_login" = "Open Waqtu when my Mac starts";
+"settings.show_dock_icon" = "Show icon in Dock";
+"settings.disclaimer" = "Prayer times are calculated mathematically. Please verify with your local mosque or Kemenag schedule.";
+
+/* Onboarding */
+"onboarding.step1.title" = "Where are you?";
+"onboarding.step1.subtitle" = "We only need your city to calculate accurate prayer times offline on your Mac.";
+"onboarding.step2.title" = "How should I remind you?";
+"onboarding.step2.subtitle" = "Choose a gentle chime or a quiet visual glow. You can change this anytime.";
+"onboarding.step2.notif_note" = "Allow macOS notifications so reminders still arrive if the pill is hidden.";
+"onboarding.step2.allow_notif" = "Allow Notifications";
+"onboarding.step3.title" = "You're all set!";
+"onboarding.step3.hint1" = "Next prayer time is always on the left of the pill.";
+"onboarding.step3.hint2" = "Tap ▶ on the right to start a calm Focus session.";
+"onboarding.step3.hint3" = "Click the pill anytime to see today's full schedule.";
+"onboarding.back" = "Back";
+"onboarding.next" = "Continue";
+"onboarding.finish" = "Start using Waqtu";
+
+/* About */
+"about.version" = "Version %@";
+"about.privacy" = "100% offline prayer calculation. No tracking. Data stays on your Mac.";
+"about.acknowledgements" = "Acknowledgements";
+"about.adhan_credit" = "Prayer time calculations powered by Adhan-Swift (MIT License, Copyright © 2016 Batoul Apps).";
+
+/* Accessibility */
+"a11y.next_prayer" = "Next prayer: %@ at %@";
+"a11y.start_focus" = "Start focus timer";
+"a11y.pause_focus" = "Pause focus timer, %@ left";
+"a11y.mute" = "Mute prayer sound";
+"a11y.unmute" = "Unmute prayer sound";
+"a11y.expand" = "Expand schedule and focus";
+"a11y.collapse" = "Collapse to pill";
