@@ -7,13 +7,13 @@
 **A calm, ultra-lightweight macOS floating pill for Islamic prayer (Shalat) reminders and Shalat-aware Focus.**
 
 [![macOS 14+](https://img.shields.io/badge/macOS-14%20Sonoma%2B-0f172a?logo=apple&logoColor=white)](https://github.com/elfandrifitrah/waqtu)
-[![Universal Binary](https://img.shields.io/badge/Arch-Apple%20Silicon%20%26%20Intel-1e3a8a)](#install)
+[![Universal Binary](https://img.shields.io/badge/Arch-Apple%20Silicon%20%26%20Intel-1e3a8a)](#user-guide-install--run-via-terminal)
 [![Swift 6](https://img.shields.io/badge/Swift-6.0-f97316?logo=swift&logoColor=white)](Package.swift)
 [![Idle Memory](https://img.shields.io/badge/Idle%20RAM-~18%20MB-15803d)](#performance)
 [![Privacy](https://img.shields.io/badge/Tracking-Zero%20%7C%20Offline-0d9488)](docs/PRIVACY_POLICY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569)](LICENSE)
 
-[Install](#install) · [Features](#features) · [Performance](#performance) · [Shortcuts](#shortcuts--controls) · [Build from Source](#build--verify-locally)
+[User Guide](#user-guide-install--run-via-terminal) · [Features](#features) · [Performance](#performance) · [Shortcuts](#shortcuts--controls) · [Build from Source](#build--verify-locally)
 
 </div>
 
@@ -23,27 +23,54 @@
   <img src="docs/assets/waqtu-preview.svg" alt="Waqtu Floating Pill, Expanded Schedule, and Prayer-Time Card Preview" width="880" />
 </p>
 
-## Install
+## User Guide: Install & Run via Terminal
 
 Requires **macOS 14 Sonoma or newer** (Universal binary — works natively on Apple Silicon M1–M4 and Intel Macs).
 
-### Option 1 — One-Command Terminal Install (Recommended)
+### Step 1 — Open Terminal
+Press **`⌘ + Space`**, type **`Terminal`**, and press **`Enter`**.
+
+### Step 2 — Install & Launch (1 Command)
+Paste this command into Terminal and press **`Enter`**:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash
 ```
 
-This downloads and verifies the Universal DMG (`1.9 MB`), installs `Waqtu.app` to `/Applications`, clears quarantine, and launches Waqtu.
+What this does automatically:
+1. Downloads and verifies the Universal disk image (`Waqtu-1.0.0.dmg`, `1.9 MB`).
+2. Installs `Waqtu.app` into `/Applications`.
+3. Clears the macOS quarantine flag so it opens cleanly without Gatekeeper warnings.
+4. Launches **Waqtu** automatically.
 
-### Option 2 — Direct DMG Download
+### Step 3 — Quick First-Launch Setup
+On first launch, follow the 3 short setup screens:
+1. **Where are you?** — Click **Use my location** or type your city (e.g., *Jakarta*, *London*, *Tokyo*).
+2. **How should I remind you?** — Pick **Chime** or **Silent glow** and allow notifications.
+3. **You're all set!** — Optionally check *"Open Waqtu when my Mac starts"* and click **Start using Waqtu**.
 
-Download [`releases/Waqtu-1.0.0.dmg`](https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/releases/Waqtu-1.0.0.dmg), double-click it, and drag **Waqtu** into **Applications**.
+---
 
-### Option 3 — Build from Source via Terminal
+### How to Run, Restart, Update & Uninstall via Terminal
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash -s -- --from-source
-```
+| Goal | Terminal Command |
+|---|---|
+| **Run / Open Waqtu** | `open -a Waqtu` |
+| **Quit / Stop Waqtu** | `pkill -x Waqtu` |
+| **Restart Waqtu** | `pkill -x Waqtu; open -a Waqtu` |
+| **Update to latest version** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh \| bash` |
+| **Uninstall completely** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/uninstall.sh \| bash` |
+
+### Other Install Methods
+
+- **Manual DMG download:** Download [`Waqtu-1.0.0.dmg`](https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/releases/Waqtu-1.0.0.dmg), double-click it, and drag **Waqtu** into **Applications**. If macOS Gatekeeper blocks first launch, run:
+  ```bash
+  xattr -cr /Applications/Waqtu.app && open -a Waqtu
+  ```
+- **Build & install from Swift source:**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash -s -- --from-source
+  ```
 
 ---
 
