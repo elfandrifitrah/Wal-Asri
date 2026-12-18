@@ -1,8 +1,7 @@
 import AppKit
 import ShalatCore
 
-/// Clear, warm prayer-time arrival card that grows out of the pill
-/// ("It's time for Maghrib" + "I'm going to pray" & "OK") and shrinks back after 5 minutes.
+/// Clear, warm prayer-time arrival card matching Waqtu's dark-glass preview aesthetic.
 @MainActor
 final class PrayerTimeCardView: NSView {
     var onGoingToPray: (() -> Void)?
@@ -16,6 +15,7 @@ final class PrayerTimeCardView: NSView {
     private let borderLayer = CAShapeLayer()
     private let dragHandle = NSView()
 
+    private let iconHaloView = NSView()
     private let iconView = NSImageView()
     private let titleLabel = NSTextField(labelWithString: "")
     private let subtitleLabel = NSTextField(labelWithString: "")
@@ -41,8 +41,8 @@ final class PrayerTimeCardView: NSView {
         self.isPreReminder = isPreReminder
         self.solidBackground = solidBackground
         self.preferredSize = isPreReminder
-            ? NSSize(width: 332, height: 178)
-            : NSSize(width: 344, height: 214)
+            ? NSSize(width: 332, height: 176)
+            : NSSize(width: 344, height: 210)
 
         super.init(frame: NSRect(origin: .zero, size: preferredSize))
         wantsLayer = true
@@ -55,6 +55,7 @@ final class PrayerTimeCardView: NSView {
 
     private func setup(title: String, subtitle: String, opacity: Double) {
         let radius: CGFloat = 18
+        let accent = Theme.prayerColor(for: kind)
 
         visualEffect.material = .hudWindow
         visualEffect.blendingMode = .behindWindow
@@ -76,28 +77,31 @@ final class PrayerTimeCardView: NSView {
         dragHandle.layer?.cornerRadius = 2.0
         addSubview(dragHandle)
 
-        iconView.image = Theme.symbolImage(kind.sfSymbolName, pointSize: isPreReminder ? 28 : 36, weight: .semibold)
-        iconView.contentTintColor = Theme.prayerColor(for: kind)
+        iconHaloView.wantsLayer = true
+        iconHaloView.layer?.backgroundColor = accent.withAlphaComponent(0.20).cgColor
+        addSubview(iconHaloView)
+
+        iconView.image = Theme.symbolImage(kind.sfSymbolName, pointSize: isPreReminder ? 22 : 26, weight: .semibold)
+        iconView.contentTintColor = accent
         iconView.imageScaling = .scaleProportionallyDown
-        addSubview(iconView)
+        iconHaloView.addSubview(iconView)
 
         titleLabel.stringValue = title
         titleLabel.font = Theme.roundedFont(size: isPreReminder ? 16 : 19, weight: .bold)
         titleLabel.alignment = .center
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.maximumNumberOfLines = 1
-        titleLabel.textColor = .labelColor
+        titleLabel.textColor = Theme.primaryText
         addSubview(titleLabel)
 
         subtitleLabel.stringValue = subtitle
-        subtitleLabel.font = Theme.roundedFont(size: isPreReminder ? 14 : 16, weight: .medium, monospacedDigits: true)
+        subtitleLabel.font = Theme.roundedFont(size: isPreReminder ? 14 : 16, weight: .semibold, monospacedDigits: true)
         subtitleLabel.alignment = .center
         subtitleLabel.lineBreakMode = .byTruncatingTail
         subtitleLabel.maximumNumberOfLines = 1
-        subtitleLabel.textColor = .secondaryLabelColor
+        subtitleLabel.textColor = Theme.subtleText
         addSubview(subtitleLabel)
 
-        let accent = Theme.prayerColor(for: kind)
         if isPreReminder {
             styleButton(okButton, title: L10n.tr("alert.ok"), primary: true, accent: accent, action: #selector(handleDismiss))
             addSubview(okButton)
@@ -105,7 +109,7 @@ final class PrayerTimeCardView: NSView {
             styleButton(prayButton, title: L10n.tr("alert.going_to_pray"), primary: true, accent: accent, action: #selector(handleGoingToPray))
             addSubview(prayButton)
 
-            styleButton(okButton, title: L10n.tr("alert.ok"), primary: false, accent: .labelColor, action: #selector(handleDismiss))
+            styleButton(okButton, title: L10n.tr("alert.ok"), primary: false, accent: Theme.primaryText, action: #selector(handleDismiss))
             addSubview(okButton)
         }
 
@@ -137,24 +141,32 @@ final class PrayerTimeCardView: NSView {
         borderLayer.path = CGPath(roundedRect: bounds.insetBy(dx: 0.75, dy: 0.75), cornerWidth: radius, cornerHeight: radius, transform: nil)
         CATransaction.commit()
 
-        dragHandle.frame = NSRect(x: (w - 36) / 2, y: h - 12, width: 36, height: 4)
+        dragHandle.frame = NSRect(x: (w - 36) / 2, y: h - 13, width: 36, height: 4)
 
         if isPreReminder {
-            iconView.frame = NSRect(x: (w - 40) / 2, y: h - 62, width: 40, height: 40)
+            let haloSize: CGFloat = 40
+            iconHaloView.frame = NSRect(x: (w - haloSize) / 2, y: h - 62, width: haloSize, height: haloSize)
+            iconHaloView.layer?.cornerRadius = haloSize / 2
+            iconView.frame = iconHaloView.bounds.insetBy(dx: 7, dy: 7)
+
             titleLabel.frame = NSRect(x: 16, y: h - 94, width: w - 32, height: 24)
             subtitleLabel.frame = NSRect(x: 16, y: h - 118, width: w - 32, height: 20)
             okButton.frame = NSRect(x: 76, y: 16, width: w - 152, height: 40)
         } else {
-            iconView.frame = NSRect(x: (w - 46) / 2, y: h - 68, width: 46, height: 46)
-            titleLabel.frame = NSRect(x: 16, y: h - 104, width: w - 32, height: 28)
-            subtitleLabel.frame = NSRect(x: 16, y: h - 132, width: w - 32, height: 24)
+            let haloSize: CGFloat = 46
+            iconHaloView.frame = NSRect(x: (w - haloSize) / 2, y: h - 68, width: haloSize, height: haloSize)
+            iconHaloView.layer?.cornerRadius = haloSize / 2
+            iconView.frame = iconHaloView.bounds.insetBy(dx: 8, dy: 8)
 
-            let pad: CGFloat = 16
+            titleLabel.frame = NSRect(x: 16, y: h - 104, width: w - 32, height: 28)
+            subtitleLabel.frame = NSRect(x: 16, y: h - 130, width: w - 32, height: 22)
+
+            let pad: CGFloat = 18
             let gap: CGFloat = 10
             let okWidth: CGFloat = 96
             let prayWidth = max(140, w - (pad * 2) - gap - okWidth)
-            prayButton.frame = NSRect(x: pad, y: 18, width: prayWidth, height: 44)
-            okButton.frame = NSRect(x: pad + prayWidth + gap, y: 18, width: okWidth, height: 44)
+            prayButton.frame = NSRect(x: pad, y: 18, width: prayWidth, height: 42)
+            okButton.frame = NSRect(x: pad + prayWidth + gap, y: 18, width: okWidth, height: 42)
         }
     }
 
@@ -165,24 +177,22 @@ final class PrayerTimeCardView: NSView {
         btn.layer?.cornerRadius = 12
         btn.target = self
         btn.action = action
-        let fg: NSColor = primary ? .white : .labelColor
+        let fg: NSColor = primary ? .white : Theme.primaryText
         btn.layer?.backgroundColor = primary ? accent.cgColor : Theme.subtleSurface.cgColor
         btn.attributedTitle = NSAttributedString(
             string: title,
             attributes: [
                 .foregroundColor: fg,
-                .font: Theme.roundedFont(size: 14, weight: .semibold)
+                .font: Theme.roundedFont(size: 14, weight: .bold)
             ]
         )
     }
 
     private func applyAppearance() {
         let accent = Theme.prayerColor(for: kind)
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            tintLayer.backgroundColor = Theme.backdropTint(solid: solidBackground).cgColor
-            borderLayer.strokeColor = accent.withAlphaComponent(0.55).cgColor
-            dragHandle.layer?.backgroundColor = NSColor.secondaryLabelColor.withAlphaComponent(0.45).cgColor
-        }
+        tintLayer.backgroundColor = Theme.backdropTint(solid: solidBackground).cgColor
+        borderLayer.strokeColor = accent.withAlphaComponent(0.55).cgColor
+        dragHandle.layer?.backgroundColor = Theme.secondaryText.withAlphaComponent(0.45).cgColor
     }
 
     @objc private func handleGoingToPray() { onGoingToPray?() }

@@ -1,8 +1,7 @@
 import AppKit
 import ShalatCore
 
-/// Central design tokens: SF Pro Rounded typography, monospaced digits,
-/// prayer-specific colors (always paired with SF Symbols + text), and readable glass tints.
+/// Central design tokens matching Waqtu's signature deep slate-navy dark-glass aesthetic.
 enum Theme {
     /// SF Pro Rounded font with optional monospaced digits so numbers never jitter.
     static func roundedFont(size: CGFloat, weight: NSFont.Weight = .medium, monospacedDigits: Bool = false) -> NSFont {
@@ -18,107 +17,58 @@ enum Theme {
         return NSFont(descriptor: descriptor, size: size) ?? base
     }
 
-    /// Prayer accent colors (soft, high-contrast in both Light & Dark appearances).
+    // Core dark-glass text & surface palette (#131926, #F8FAFC, #94A3B8)
+    static let primaryText = NSColor(srgbRed: 0.973, green: 0.980, blue: 0.988, alpha: 1.0)   // #F8FAFC
+    static let secondaryText = NSColor(srgbRed: 0.580, green: 0.639, blue: 0.722, alpha: 1.0) // #94A3B8
+    static let subtleText = NSColor(srgbRed: 0.796, green: 0.835, blue: 0.882, alpha: 1.0)    // #CBD5E1
+    static let dangerText = NSColor(srgbRed: 0.973, green: 0.443, blue: 0.443, alpha: 1.0)    // #F87171
+
+    /// Vibrant prayer accent colors (always paired with SF Symbols + text).
     static func prayerColor(for kind: PrayerKind) -> NSColor {
-        NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            switch kind {
-            case .imsak:
-                return isDark
-                    ? NSColor(srgbRed: 0.56, green: 0.72, blue: 0.98, alpha: 1)
-                    : NSColor(srgbRed: 0.22, green: 0.38, blue: 0.74, alpha: 1)
-            case .fajr:
-                return isDark
-                    ? NSColor(srgbRed: 0.75, green: 0.67, blue: 0.98, alpha: 1)
-                    : NSColor(srgbRed: 0.42, green: 0.31, blue: 0.72, alpha: 1)
-            case .sunrise:
-                return isDark
-                    ? NSColor(srgbRed: 0.99, green: 0.76, blue: 0.58, alpha: 1)
-                    : NSColor(srgbRed: 0.78, green: 0.43, blue: 0.16, alpha: 1)
-            case .dhuha:
-                return isDark
-                    ? NSColor(srgbRed: 0.99, green: 0.87, blue: 0.45, alpha: 1)
-                    : NSColor(srgbRed: 0.70, green: 0.53, blue: 0.04, alpha: 1)
-            case .dhuhr:
-                return isDark
-                    ? NSColor(srgbRed: 0.99, green: 0.80, blue: 0.32, alpha: 1)
-                    : NSColor(srgbRed: 0.74, green: 0.49, blue: 0.02, alpha: 1)
-            case .asr:
-                return isDark
-                    ? NSColor(srgbRed: 0.99, green: 0.65, blue: 0.36, alpha: 1)
-                    : NSColor(srgbRed: 0.78, green: 0.37, blue: 0.06, alpha: 1)
-            case .maghrib:
-                return isDark
-                    ? NSColor(srgbRed: 0.98, green: 0.52, blue: 0.47, alpha: 1)
-                    : NSColor(srgbRed: 0.78, green: 0.22, blue: 0.20, alpha: 1)
-            case .isha:
-                return isDark
-                    ? NSColor(srgbRed: 0.60, green: 0.72, blue: 0.99, alpha: 1)
-                    : NSColor(srgbRed: 0.24, green: 0.33, blue: 0.72, alpha: 1)
-            }
+        switch kind {
+        case .imsak:   return NSColor(srgbRed: 0.376, green: 0.647, blue: 0.980, alpha: 1) // #60A5FA
+        case .fajr:    return NSColor(srgbRed: 0.655, green: 0.545, blue: 0.980, alpha: 1) // #A78BFA
+        case .sunrise: return NSColor(srgbRed: 0.992, green: 0.729, blue: 0.455, alpha: 1) // #FDBA74
+        case .dhuha:   return NSColor(srgbRed: 0.992, green: 0.878, blue: 0.278, alpha: 1) // #FDE047
+        case .dhuhr:   return NSColor(srgbRed: 0.984, green: 0.749, blue: 0.141, alpha: 1) // #FBBF24
+        case .asr:     return NSColor(srgbRed: 0.984, green: 0.573, blue: 0.235, alpha: 1) // #FB923C
+        case .maghrib: return NSColor(srgbRed: 0.957, green: 0.247, blue: 0.369, alpha: 1) // #F43F5E
+        case .isha:    return NSColor(srgbRed: 0.506, green: 0.549, blue: 0.973, alpha: 1) // #818CF8
         }
     }
 
-    /// Ring / button colors for Focus vs calm green Rest.
+    /// Ring & button accent colors for Focus (#FB923C) vs calm green Rest (#34D399).
     static func phaseColor(for phase: FocusPhase) -> NSColor {
-        NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            switch phase {
-            case .focus:
-                return isDark
-                    ? NSColor(srgbRed: 0.98, green: 0.64, blue: 0.34, alpha: 1)
-                    : NSColor(srgbRed: 0.82, green: 0.38, blue: 0.08, alpha: 1)
-            case .shortRest, .longRest:
-                return isDark
-                    ? NSColor(srgbRed: 0.40, green: 0.85, blue: 0.60, alpha: 1)
-                    : NSColor(srgbRed: 0.12, green: 0.56, blue: 0.32, alpha: 1)
-            }
+        switch phase {
+        case .focus:
+            return NSColor(srgbRed: 0.984, green: 0.573, blue: 0.235, alpha: 1) // #FB923C
+        case .shortRest, .longRest:
+            return NSColor(srgbRed: 0.204, green: 0.827, blue: 0.600, alpha: 1) // #34D399
         }
     }
 
-    /// Readable tint layered over NSVisualEffectView so WCAG AA contrast holds on any wallpaper.
+    /// Deep velvety slate-navy glass tint (#131926) ensuring crisp WCAG AA contrast on any wallpaper.
     static func backdropTint(solid: Bool) -> NSColor {
         let reduceTransparency = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
         let useSolid = solid || reduceTransparency
-        return NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            if useSolid {
-                return isDark
-                    ? NSColor(srgbRed: 0.11, green: 0.12, blue: 0.14, alpha: 1.0)
-                    : NSColor(srgbRed: 0.97, green: 0.97, blue: 0.98, alpha: 1.0)
-            } else {
-                return isDark
-                    ? NSColor(srgbRed: 0.08, green: 0.09, blue: 0.11, alpha: 0.58)
-                    : NSColor(srgbRed: 0.98, green: 0.98, blue: 0.99, alpha: 0.72)
-            }
-        }
+        return NSColor(
+            srgbRed: 0.075,
+            green: 0.098,
+            blue: 0.149,
+            alpha: useSolid ? 0.99 : 0.86
+        )
     }
 
     static var borderStroke: NSColor {
-        NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return isDark
-                ? NSColor.white.withAlphaComponent(0.16)
-                : NSColor.black.withAlphaComponent(0.12)
-        }
+        NSColor.white.withAlphaComponent(0.18)
     }
 
     static var dividerColor: NSColor {
-        NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return isDark
-                ? NSColor.white.withAlphaComponent(0.14)
-                : NSColor.black.withAlphaComponent(0.10)
-        }
+        NSColor.white.withAlphaComponent(0.14)
     }
 
     static var subtleSurface: NSColor {
-        NSColor(name: nil) { appearance in
-            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return isDark
-                ? NSColor.white.withAlphaComponent(0.08)
-                : NSColor.black.withAlphaComponent(0.05)
-        }
+        NSColor.white.withAlphaComponent(0.10)
     }
 
     /// Renders a crisp SF Symbol with preferred point size & weight.

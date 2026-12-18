@@ -20,6 +20,7 @@ final class FloatingPanel: NSPanel {
         )
         isOpaque = false
         backgroundColor = .clear
+        appearance = NSAppearance(named: .darkAqua)
         hasShadow = true
         hidesOnDeactivate = false
         isMovable = false
