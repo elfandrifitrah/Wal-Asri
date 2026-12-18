@@ -458,6 +458,10 @@ final class AppCoordinator {
             self?.showPill()
             self?.openSettings()
         }
+        card.onOpenAbout = { [weak self] in
+            self?.showPill()
+            self?.openAbout()
+        }
         card.onQuit = {
             NSApp.terminate(nil)
         }

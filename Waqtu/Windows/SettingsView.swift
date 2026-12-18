@@ -279,6 +279,24 @@ struct SettingsView: View {
                     .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 4)
+
+                // About Waqtu row (always reachable from Settings)
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.tr("app.name"))
+                            .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        Text(L10n.tr("about.author"))
+                            .font(.system(.caption, design: .rounded))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(L10n.tr("menu.about")) {
+                        coordinator.openAbout()
+                    }
+                    .controlSize(.small)
+                }
+                .padding(14)
+                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
             }
             .padding(18)
         }

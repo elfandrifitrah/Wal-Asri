@@ -7,6 +7,7 @@ import ShalatCore
 final class ExpandedCardView: NSView, NSTextFieldDelegate {
     var onClose: (() -> Void)?
     var onOpenSettings: (() -> Void)?
+    var onOpenAbout: (() -> Void)?
     var onQuit: (() -> Void)?
     var onToggleFocus: (() -> Void)?
     var onResetOrUndo: (() -> Void)?
@@ -275,20 +276,20 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
 
         let icon = NSImageView()
         icon.image = Theme.symbolImage(entry.kind.sfSymbolName, pointSize: 14, weight: .semibold)
-        icon.contentTintColor = isPast ? .tertiaryLabelColor : accent
+        icon.contentTintColor = accent
         icon.translatesAutoresizingMaskIntoConstraints = false
         row.addSubview(icon)
 
         let name = NSTextField(labelWithString: L10n.prayerName(entry.kind, isJumuah: entry.isJumuah))
         name.font = Theme.roundedFont(size: 14, weight: isNext ? .bold : .medium)
-        name.textColor = isPast ? .secondaryLabelColor : .labelColor
+        name.textColor = .labelColor
         name.translatesAutoresizingMaskIntoConstraints = false
         row.addSubview(name)
 
         let clockText = L10n.formatClock(entry.time, timeZone: settings.location.timeZone, preference: settings.timeFormat)
         let clock = NSTextField(labelWithString: clockText)
         clock.font = Theme.roundedFont(size: 14, weight: isNext ? .bold : .medium, monospacedDigits: true)
-        clock.textColor = isPast ? .secondaryLabelColor : .labelColor
+        clock.textColor = isNext ? accent : .labelColor
         clock.translatesAutoresizingMaskIntoConstraints = false
         row.addSubview(clock)
 
@@ -302,8 +303,8 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
         }
 
         let badge = NSTextField(labelWithString: trailingText)
-        badge.font = Theme.roundedFont(size: 12, weight: isNext ? .semibold : .regular)
-        badge.textColor = isNext ? accent : .tertiaryLabelColor
+        badge.font = Theme.roundedFont(size: 12, weight: .semibold)
+        badge.textColor = isNext ? accent : accent.withAlphaComponent(0.75)
         badge.translatesAutoresizingMaskIntoConstraints = false
         row.addSubview(badge)
 
@@ -536,6 +537,21 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
         settingsBtn.heightAnchor.constraint(equalToConstant: 28).isActive = true
         row.addArrangedSubview(settingsBtn)
 
+        let aboutBtn = NSButton()
+        aboutBtn.bezelStyle = .regularSquare
+        aboutBtn.isBordered = false
+        aboutBtn.imagePosition = .imageOnly
+        aboutBtn.image = Theme.symbolImage("info.circle", pointSize: 13, weight: .medium)
+        aboutBtn.contentTintColor = .secondaryLabelColor
+        aboutBtn.toolTip = L10n.tr("menu.about")
+        aboutBtn.setAccessibilityLabel(L10n.tr("menu.about"))
+        aboutBtn.target = self
+        aboutBtn.action = #selector(handleAbout)
+        aboutBtn.translatesAutoresizingMaskIntoConstraints = false
+        aboutBtn.widthAnchor.constraint(equalToConstant: 26).isActive = true
+        aboutBtn.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        row.addArrangedSubview(aboutBtn)
+
         let spacer = NSView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         row.addArrangedSubview(spacer)
@@ -681,6 +697,7 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
 
     @objc private func handleClose() { onClose?() }
     @objc private func handleSettings() { onOpenSettings?() }
+    @objc private func handleAbout() { onOpenAbout?() }
     @objc private func handleQuit() { onQuit?() }
     @objc private func handleToggleFocus() { onToggleFocus?() }
     @objc private func handleResetOrUndo() { onResetOrUndo?() }
