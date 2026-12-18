@@ -3,11 +3,11 @@ import Foundation
 import Metal
 import ShalatCore
 
-/// Generates a compact 512×256 equirectangular Earth map (R = land mask, G = satellite city lights)
-/// completely offline in < 5ms, freed immediately when the expanded card closes.
+/// Generates a crisp 1024×512 equirectangular Earth map (R = land mask, G = satellite city lights)
+/// completely offline in < 8ms, freed immediately when the expanded card closes.
 enum EarthAtlas {
-    static let width = 512
-    static let height = 256
+    static let width = 1024
+    static let height = 512
 
     static func makeTexture(device: MTLDevice, userLocation: SavedLocation) -> MTLTexture? {
         let bytesPerPixel = 4
@@ -27,18 +27,16 @@ enum EarthAtlas {
             return nil
         }
 
-        // Clear to black (ocean = 0, lights = 0)
         ctx.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
         ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
 
-        // 1. Draw real-world continents & archipelagos into RED channel
+        // 1. Continents & archipelagos -> RED channel
         ctx.setFillColor(red: 1.0, green: 0, blue: 0, alpha: 1)
         ctx.setShouldAntialias(true)
         for poly in continentPolygons {
             guard poly.count >= 3 else { continue }
             ctx.beginPath()
-            let first = project(lat: poly[0].0, lon: poly[0].1)
-            ctx.move(to: first)
+            ctx.move(to: project(lat: poly[0].0, lon: poly[0].1))
             for pt in poly.dropFirst() {
                 ctx.addLine(to: project(lat: pt.0, lon: pt.1))
             }
@@ -46,13 +44,27 @@ enum EarthAtlas {
             ctx.fillPath()
         }
 
-        // 2. Draw realistic satellite city-light glow clusters into GREEN channel (additive blend!)
+        // 2. Fine, crisp satellite city-light corridors & urban nodes -> GREEN channel
         ctx.setBlendMode(.plusLighter)
+
+        // Subtle urban highway corridors (e.g. Trans-Java Bekasi-Bandung-Semarang-Surabaya, Malay Peninsula, Nile, Honshu)
+        ctx.setLineCap(.round)
+        for corridor in urbanCorridors {
+            guard corridor.points.count >= 2 else { continue }
+            ctx.setStrokeColor(red: 0, green: corridor.intensity, blue: 0, alpha: 1)
+            ctx.setLineWidth(corridor.widthPx)
+            ctx.beginPath()
+            ctx.move(to: project(lat: corridor.points[0].0, lon: corridor.points[0].1))
+            for pt in corridor.points.dropFirst() {
+                ctx.addLine(to: project(lat: pt.0, lon: pt.1))
+            }
+            ctx.strokePath()
+        }
+
         for city in cityLightClusters {
             drawCityGlow(ctx: ctx, lat: city.lat, lon: city.lon, radiusPx: city.radius, intensity: city.intensity)
         }
-        // Highlight user's exact location with a bright warm city cluster too
-        drawCityGlow(ctx: ctx, lat: userLocation.latitude, lon: userLocation.longitude, radiusPx: 5.5, intensity: 0.95)
+        drawCityGlow(ctx: ctx, lat: userLocation.latitude, lon: userLocation.longitude, radiusPx: 5.0, intensity: 0.95)
 
         let desc = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .rgba8Unorm,
@@ -72,7 +84,6 @@ enum EarthAtlas {
     }
 
     private static func project(lat: Double, lon: Double) -> CGPoint {
-        // Equirectangular: lon -180..+180 -> x 0..width; lat -90..+90 -> CGContext y 0..height (bottom-up)
         let x = ((lon + 180.0) / 360.0) * Double(width)
         let y = ((lat + 90.0) / 180.0) * Double(height)
         return CGPoint(x: x, y: y)
@@ -82,10 +93,10 @@ enum EarthAtlas {
         let center = project(lat: lat, lon: lon)
         let colors = [
             CGColor(red: 0, green: intensity, blue: 0, alpha: 1),
-            CGColor(red: 0, green: intensity * 0.45, blue: 0, alpha: 1),
+            CGColor(red: 0, green: intensity * 0.35, blue: 0, alpha: 1),
             CGColor(red: 0, green: 0, blue: 0, alpha: 1)
         ] as CFArray
-        if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.42, 1.0]) {
+        if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.38, 1.0]) {
             ctx.drawRadialGradient(
                 grad,
                 startCenter: center,
@@ -97,14 +108,38 @@ enum EarthAtlas {
         }
     }
 
+    private struct UrbanCorridor {
+        let points: [(Double, Double)]
+        let widthPx: CGFloat
+        let intensity: CGFloat
+    }
+
+    private static let urbanCorridors: [UrbanCorridor] = [
+        // Java urban belt (Jakarta - Bekasi - Cirebon - Semarang - Surabaya - Bali)
+        UrbanCorridor(points: [(-6.18, 106.63), (-6.24, 107.00), (-6.72, 108.55), (-6.97, 110.42), (-7.25, 112.75), (-8.65, 115.22)], widthPx: 2.2, intensity: 0.42),
+        UrbanCorridor(points: [(-6.24, 107.00), (-6.91, 107.61), (-7.80, 110.37), (-7.98, 112.63)], widthPx: 1.8, intensity: 0.35),
+        // Malay Peninsula (Singapore - KL - Penang)
+        UrbanCorridor(points: [(1.35, 103.82), (3.14, 101.69), (5.41, 100.33)], widthPx: 1.8, intensity: 0.42),
+        // Japan Honshu corridor (Tokyo - Nagoya - Osaka - Fukuoka)
+        UrbanCorridor(points: [(35.68, 139.65), (35.18, 136.91), (34.69, 135.50), (33.59, 130.40)], widthPx: 2.2, intensity: 0.55),
+        // Nile River Valley (Cairo - Aswan)
+        UrbanCorridor(points: [(31.20, 29.92), (30.04, 31.24), (27.18, 31.18), (24.09, 32.90)], widthPx: 1.8, intensity: 0.48),
+        // US East Coast Megalopolis (Boston - NYC - Philadelphia - DC)
+        UrbanCorridor(points: [(42.36, -71.06), (40.71, -74.01), (39.95, -75.16), (38.91, -77.04)], widthPx: 2.4, intensity: 0.50),
+        // China East Coast (Beijing - Shanghai - Hong Kong)
+        UrbanCorridor(points: [(39.90, 116.40), (36.65, 117.00), (31.23, 121.47), (26.07, 119.30), (22.32, 114.17)], widthPx: 2.2, intensity: 0.42),
+        // Ganges Plain (Delhi - Lucknow - Kolkata)
+        UrbanCorridor(points: [(28.61, 77.21), (26.85, 80.95), (25.32, 82.97), (22.57, 88.36)], widthPx: 2.2, intensity: 0.40)
+    ]
+
     // MARK: - Simplified Real Earth Continent & Archipelago Polygons (lat, lon)
 
     private static let continentPolygons: [[(Double, Double)]] = [
         // Sumatra
         [(5.5, 95.3), (3.8, 98.5), (1.0, 102.5), (-1.5, 104.5), (-5.8, 105.7), (-5.5, 104.0), (-2.0, 100.8), (2.0, 97.5)],
-        // Java (Jakarta / Bekasi / Bandung / Semarang / Surabaya)
+        // Java
         [(-5.9, 105.9), (-6.1, 107.2), (-6.7, 108.6), (-6.9, 110.5), (-7.0, 112.7), (-8.1, 114.4), (-8.5, 113.8), (-8.2, 111.0), (-7.7, 108.2), (-7.0, 106.2)],
-        // Bali & Nusa Tenggara chain
+        // Bali & Nusa Tenggara
         [(-8.1, 114.6), (-8.3, 115.6), (-8.7, 115.2)],
         [(-8.3, 116.0), (-8.5, 119.0), (-8.9, 118.6), (-8.8, 116.1)],
         [(-8.4, 120.0), (-8.5, 123.5), (-9.0, 123.0), (-8.9, 120.2)],
@@ -115,7 +150,7 @@ enum EarthAtlas {
         [(1.5, 124.8), (0.6, 120.8), (-1.5, 119.3), (-5.4, 119.5), (-5.0, 122.4), (-2.5, 121.6), (-0.8, 123.0), (1.2, 125.2)],
         // Papua / New Guinea
         [(-1.0, 131.0), (-1.5, 136.0), (-3.0, 141.0), (-6.0, 147.5), (-10.2, 150.5), (-9.0, 143.0), (-8.0, 138.0), (-4.5, 134.5), (-2.5, 132.0)],
-        // Malay Peninsula & Mainland Southeast Asia + Asia
+        // Mainland Asia & Southeast Asia
         [(1.3, 103.8), (3.0, 101.4), (7.5, 99.5), (13.5, 100.5), (10.5, 104.5), (9.0, 105.8), (12.0, 109.2), (17.0, 107.2), (21.0, 108.0),
          (22.5, 114.2), (25.0, 119.5), (31.2, 121.8), (35.5, 119.8), (39.5, 118.0), (40.5, 124.0), (35.0, 129.0), (42.5, 131.0), (46.0, 138.0),
          (53.0, 141.0), (60.0, 165.0), (66.0, 179.0), (70.0, 160.0), (72.5, 125.0), (74.0, 100.0), (70.0, 68.0), (68.0, 42.0), (62.0, 30.0),
@@ -139,7 +174,7 @@ enum EarthAtlas {
          (11.0, -15.5), (15.0, -17.4), (28.0, -13.0), (35.8, -5.8), (36.8, 3.0)],
         // Madagascar
         [(-12.5, 49.3), (-25.2, 47.0), (-25.0, 44.0), (-15.5, 46.5)],
-        // Europe (Western, Southern, Scandinavia)
+        // Europe
         [(36.0, -5.5), (38.8, -9.3), (43.5, -9.0), (48.0, -4.5), (51.0, 2.0), (54.0, 8.5), (57.5, 10.5), (54.5, 18.5),
          (48.0, 16.0), (45.5, 13.5), (40.5, 18.0), (38.0, 15.5), (44.0, 8.5), (43.0, 3.0), (39.5, -0.3)],
         [(58.0, 5.5), (62.5, 6.0), (70.5, 24.0), (69.5, 31.0), (60.5, 28.0), (60.0, 19.0), (55.5, 13.0)],
@@ -157,7 +192,7 @@ enum EarthAtlas {
          (-46.0, -75.0), (-18.0, -70.5), (-5.0, -81.2), (5.0, -77.5)]
     ]
 
-    // MARK: - Major Global & Indonesian Satellite City-Light Clusters
+    // MARK: - Crisp Satellite City-Light Nodes (tight radii on 1024×512)
 
     private struct CityLight {
         let lat: Double
@@ -167,80 +202,80 @@ enum EarthAtlas {
     }
 
     private static let cityLightClusters: [CityLight] = [
-        // Indonesia — Jabodetabek (Jakarta, Bekasi, Tangerang, Bogor, Depok) + Java corridor
-        CityLight(lat: -6.21, lon: 106.85, radius: 6.5, intensity: 1.0),
-        CityLight(lat: -6.24, lon: 107.00, radius: 5.5, intensity: 0.95), // Bekasi
-        CityLight(lat: -6.91, lon: 107.61, radius: 5.0, intensity: 0.88), // Bandung
-        CityLight(lat: -6.72, lon: 108.55, radius: 3.5, intensity: 0.65), // Cirebon
-        CityLight(lat: -6.97, lon: 110.42, radius: 4.5, intensity: 0.80), // Semarang
-        CityLight(lat: -7.80, lon: 110.37, radius: 4.5, intensity: 0.82), // Yogyakarta
-        CityLight(lat: -7.25, lon: 112.75, radius: 5.8, intensity: 0.92), // Surabaya
-        CityLight(lat: -7.98, lon: 112.63, radius: 3.8, intensity: 0.72), // Malang
-        CityLight(lat: -8.67, lon: 115.21, radius: 4.0, intensity: 0.78), // Denpasar/Bali
+        // Indonesia — Jabodetabek & Java
+        CityLight(lat: -6.21, lon: 106.85, radius: 5.5, intensity: 1.0),
+        CityLight(lat: -6.24, lon: 107.00, radius: 4.5, intensity: 0.95), // Bekasi
+        CityLight(lat: -6.91, lon: 107.61, radius: 4.2, intensity: 0.85), // Bandung
+        CityLight(lat: -6.72, lon: 108.55, radius: 3.0, intensity: 0.65), // Cirebon
+        CityLight(lat: -6.97, lon: 110.42, radius: 4.0, intensity: 0.78), // Semarang
+        CityLight(lat: -7.80, lon: 110.37, radius: 3.8, intensity: 0.80), // Yogyakarta
+        CityLight(lat: -7.25, lon: 112.75, radius: 5.0, intensity: 0.92), // Surabaya
+        CityLight(lat: -7.98, lon: 112.63, radius: 3.2, intensity: 0.70), // Malang
+        CityLight(lat: -8.67, lon: 115.21, radius: 3.5, intensity: 0.76), // Denpasar
         // Sumatra, Kalimantan, Sulawesi
-        CityLight(lat: 3.60, lon: 98.67, radius: 4.5, intensity: 0.80),   // Medan
-        CityLight(lat: -2.99, lon: 104.76, radius: 3.8, intensity: 0.68), // Palembang
-        CityLight(lat: -5.42, lon: 105.26, radius: 3.5, intensity: 0.65), // Lampung
-        CityLight(lat: 0.51, lon: 101.45, radius: 3.5, intensity: 0.62),  // Pekanbaru
-        CityLight(lat: -1.26, lon: 116.83, radius: 3.5, intensity: 0.64), // Balikpapan
-        CityLight(lat: -3.32, lon: 114.59, radius: 3.5, intensity: 0.64), // Banjarmasin
-        CityLight(lat: -5.14, lon: 119.43, radius: 4.2, intensity: 0.76), // Makassar
-        CityLight(lat: 1.48, lon: 124.84, radius: 3.0, intensity: 0.55),  // Manado
+        CityLight(lat: 3.60, lon: 98.67, radius: 4.0, intensity: 0.80),   // Medan
+        CityLight(lat: -2.99, lon: 104.76, radius: 3.2, intensity: 0.68), // Palembang
+        CityLight(lat: -5.42, lon: 105.26, radius: 3.0, intensity: 0.64), // Lampung
+        CityLight(lat: 0.51, lon: 101.45, radius: 3.0, intensity: 0.60),  // Pekanbaru
+        CityLight(lat: -1.26, lon: 116.83, radius: 3.2, intensity: 0.66), // Balikpapan
+        CityLight(lat: -3.32, lon: 114.59, radius: 3.2, intensity: 0.64), // Banjarmasin
+        CityLight(lat: -5.14, lon: 119.43, radius: 3.8, intensity: 0.78), // Makassar
+        CityLight(lat: 1.48, lon: 124.84, radius: 2.8, intensity: 0.56),  // Manado
         // Southeast Asia
-        CityLight(lat: 1.35, lon: 103.82, radius: 5.5, intensity: 1.0),   // Singapore
-        CityLight(lat: 3.14, lon: 101.69, radius: 5.5, intensity: 0.92),  // Kuala Lumpur
-        CityLight(lat: 5.41, lon: 100.33, radius: 3.8, intensity: 0.72),  // Penang
-        CityLight(lat: 13.75, lon: 100.50, radius: 6.0, intensity: 0.95), // Bangkok
-        CityLight(lat: 10.82, lon: 106.63, radius: 5.2, intensity: 0.88), // Ho Chi Minh
-        CityLight(lat: 21.03, lon: 105.85, radius: 4.8, intensity: 0.82), // Hanoi
-        CityLight(lat: 14.60, lon: 120.98, radius: 5.8, intensity: 0.92), // Manila
+        CityLight(lat: 1.35, lon: 103.82, radius: 5.2, intensity: 1.0),   // Singapore
+        CityLight(lat: 3.14, lon: 101.69, radius: 4.8, intensity: 0.92),  // Kuala Lumpur
+        CityLight(lat: 5.41, lon: 100.33, radius: 3.2, intensity: 0.70),  // Penang
+        CityLight(lat: 13.75, lon: 100.50, radius: 5.5, intensity: 0.95), // Bangkok
+        CityLight(lat: 10.82, lon: 106.63, radius: 4.8, intensity: 0.86), // Ho Chi Minh
+        CityLight(lat: 21.03, lon: 105.85, radius: 4.2, intensity: 0.80), // Hanoi
+        CityLight(lat: 14.60, lon: 120.98, radius: 5.0, intensity: 0.92), // Manila
         // East Asia
-        CityLight(lat: 22.32, lon: 114.17, radius: 6.5, intensity: 1.0),  // Hong Kong / Shenzhen / Guangzhou
-        CityLight(lat: 25.03, lon: 121.56, radius: 5.0, intensity: 0.92), // Taipei
-        CityLight(lat: 31.23, lon: 121.47, radius: 7.0, intensity: 1.0),  // Shanghai
-        CityLight(lat: 39.90, lon: 116.40, radius: 7.0, intensity: 1.0),  // Beijing / Tianjin
-        CityLight(lat: 37.56, lon: 126.97, radius: 6.2, intensity: 0.98), // Seoul
-        CityLight(lat: 35.68, lon: 139.65, radius: 7.0, intensity: 1.0),  // Tokyo
-        CityLight(lat: 34.69, lon: 135.50, radius: 5.5, intensity: 0.92), // Osaka
+        CityLight(lat: 22.32, lon: 114.17, radius: 5.8, intensity: 1.0),  // Hong Kong / Shenzhen
+        CityLight(lat: 25.03, lon: 121.56, radius: 4.5, intensity: 0.90), // Taipei
+        CityLight(lat: 31.23, lon: 121.47, radius: 6.2, intensity: 1.0),  // Shanghai
+        CityLight(lat: 39.90, lon: 116.40, radius: 6.2, intensity: 1.0),  // Beijing
+        CityLight(lat: 37.56, lon: 126.97, radius: 5.5, intensity: 0.96), // Seoul
+        CityLight(lat: 35.68, lon: 139.65, radius: 6.2, intensity: 1.0),  // Tokyo
+        CityLight(lat: 34.69, lon: 135.50, radius: 5.0, intensity: 0.90), // Osaka
         // South Asia
-        CityLight(lat: 28.61, lon: 77.21, radius: 7.0, intensity: 0.95),  // Delhi
-        CityLight(lat: 19.08, lon: 72.88, radius: 6.0, intensity: 0.92),  // Mumbai
-        CityLight(lat: 12.97, lon: 77.59, radius: 5.2, intensity: 0.86),  // Bengaluru
-        CityLight(lat: 22.57, lon: 88.36, radius: 5.5, intensity: 0.88),  // Kolkata
-        CityLight(lat: 24.86, lon: 67.00, radius: 5.0, intensity: 0.82),  // Karachi
-        CityLight(lat: 31.52, lon: 74.36, radius: 5.5, intensity: 0.85),  // Lahore
+        CityLight(lat: 28.61, lon: 77.21, radius: 6.2, intensity: 0.96),  // Delhi
+        CityLight(lat: 19.08, lon: 72.88, radius: 5.5, intensity: 0.92),  // Mumbai
+        CityLight(lat: 12.97, lon: 77.59, radius: 4.8, intensity: 0.86),  // Bengaluru
+        CityLight(lat: 22.57, lon: 88.36, radius: 5.0, intensity: 0.88),  // Kolkata
+        CityLight(lat: 24.86, lon: 67.00, radius: 4.6, intensity: 0.82),  // Karachi
+        CityLight(lat: 31.52, lon: 74.36, radius: 4.8, intensity: 0.84),  // Lahore
         // Middle East
-        CityLight(lat: 21.42, lon: 39.83, radius: 5.2, intensity: 0.95),  // Makkah / Jeddah
-        CityLight(lat: 24.47, lon: 39.61, radius: 4.2, intensity: 0.82),  // Madinah
-        CityLight(lat: 24.71, lon: 46.67, radius: 5.5, intensity: 0.92),  // Riyadh
-        CityLight(lat: 25.20, lon: 55.27, radius: 6.0, intensity: 1.0),   // Dubai / Abu Dhabi
-        CityLight(lat: 25.29, lon: 51.53, radius: 4.5, intensity: 0.88),  // Doha
-        CityLight(lat: 30.04, lon: 31.24, radius: 6.5, intensity: 0.98),  // Cairo / Nile Delta
-        CityLight(lat: 33.31, lon: 44.36, radius: 4.8, intensity: 0.80),  // Baghdad
-        CityLight(lat: 35.69, lon: 51.39, radius: 5.5, intensity: 0.88),  // Tehran
-        CityLight(lat: 41.01, lon: 28.98, radius: 6.0, intensity: 0.95),  // Istanbul
+        CityLight(lat: 21.42, lon: 39.83, radius: 4.8, intensity: 0.96),  // Makkah / Jeddah
+        CityLight(lat: 24.47, lon: 39.61, radius: 3.8, intensity: 0.84),  // Madinah
+        CityLight(lat: 24.71, lon: 46.67, radius: 5.0, intensity: 0.92),  // Riyadh
+        CityLight(lat: 25.20, lon: 55.27, radius: 5.5, intensity: 1.0),   // Dubai
+        CityLight(lat: 25.29, lon: 51.53, radius: 4.0, intensity: 0.88),  // Doha
+        CityLight(lat: 30.04, lon: 31.24, radius: 5.8, intensity: 0.98),  // Cairo
+        CityLight(lat: 33.31, lon: 44.36, radius: 4.2, intensity: 0.80),  // Baghdad
+        CityLight(lat: 35.69, lon: 51.39, radius: 4.8, intensity: 0.88),  // Tehran
+        CityLight(lat: 41.01, lon: 28.98, radius: 5.2, intensity: 0.94),  // Istanbul
         // Europe
-        CityLight(lat: 51.51, lon: -0.13, radius: 6.5, intensity: 1.0),   // London
-        CityLight(lat: 48.86, lon: 2.35, radius: 6.2, intensity: 0.96),   // Paris
-        CityLight(lat: 52.37, lon: 4.90, radius: 6.0, intensity: 0.95),   // Benelux / Ruhr
-        CityLight(lat: 52.52, lon: 13.40, radius: 5.5, intensity: 0.88),  // Berlin
-        CityLight(lat: 45.46, lon: 9.19, radius: 6.0, intensity: 0.92),   // Milan / Po Valley
-        CityLight(lat: 40.42, lon: -3.70, radius: 5.2, intensity: 0.88),  // Madrid
-        CityLight(lat: 55.75, lon: 37.62, radius: 6.5, intensity: 0.95),  // Moscow
+        CityLight(lat: 51.51, lon: -0.13, radius: 5.8, intensity: 1.0),   // London
+        CityLight(lat: 48.86, lon: 2.35, radius: 5.5, intensity: 0.96),   // Paris
+        CityLight(lat: 52.37, lon: 4.90, radius: 5.5, intensity: 0.95),   // Benelux
+        CityLight(lat: 52.52, lon: 13.40, radius: 4.8, intensity: 0.88),  // Berlin
+        CityLight(lat: 45.46, lon: 9.19, radius: 5.2, intensity: 0.92),   // Milan
+        CityLight(lat: 40.42, lon: -3.70, radius: 4.8, intensity: 0.88),  // Madrid
+        CityLight(lat: 55.75, lon: 37.62, radius: 5.8, intensity: 0.95),  // Moscow
         // Africa & Australia
-        CityLight(lat: 6.52, lon: 3.38, radius: 4.8, intensity: 0.78),    // Lagos
-        CityLight(lat: -26.20, lon: 28.05, radius: 5.2, intensity: 0.85), // Johannesburg
-        CityLight(lat: -33.87, lon: 151.21, radius: 5.2, intensity: 0.90),// Sydney
-        CityLight(lat: -37.81, lon: 144.96, radius: 5.0, intensity: 0.86),// Melbourne
-        CityLight(lat: -31.95, lon: 115.86, radius: 4.0, intensity: 0.72),// Perth
+        CityLight(lat: 6.52, lon: 3.38, radius: 4.2, intensity: 0.78),    // Lagos
+        CityLight(lat: -26.20, lon: 28.05, radius: 4.8, intensity: 0.85), // Johannesburg
+        CityLight(lat: -33.87, lon: 151.21, radius: 4.8, intensity: 0.90),// Sydney
+        CityLight(lat: -37.81, lon: 144.96, radius: 4.5, intensity: 0.86),// Melbourne
+        CityLight(lat: -31.95, lon: 115.86, radius: 3.5, intensity: 0.72),// Perth
         // Americas
-        CityLight(lat: 40.71, lon: -74.01, radius: 7.5, intensity: 1.0),  // New York / East Coast
-        CityLight(lat: 41.88, lon: -87.63, radius: 6.0, intensity: 0.90), // Chicago
-        CityLight(lat: 34.05, lon: -118.24, radius: 6.5, intensity: 0.96),// Los Angeles
-        CityLight(lat: 37.77, lon: -122.42, radius: 5.2, intensity: 0.88),// San Francisco
-        CityLight(lat: 29.76, lon: -95.37, radius: 5.5, intensity: 0.88), // Houston / Dallas
-        CityLight(lat: 19.43, lon: -99.13, radius: 6.0, intensity: 0.92), // Mexico City
-        CityLight(lat: -23.55, lon: -46.63, radius: 6.2, intensity: 0.92),// São Paulo
-        CityLight(lat: -34.60, lon: -58.38, radius: 5.5, intensity: 0.88) // Buenos Aires
+        CityLight(lat: 40.71, lon: -74.01, radius: 6.5, intensity: 1.0),  // NYC
+        CityLight(lat: 41.88, lon: -87.63, radius: 5.5, intensity: 0.90), // Chicago
+        CityLight(lat: 34.05, lon: -118.24, radius: 5.8, intensity: 0.96),// Los Angeles
+        CityLight(lat: 37.77, lon: -122.42, radius: 4.8, intensity: 0.88),// San Francisco
+        CityLight(lat: 29.76, lon: -95.37, radius: 4.8, intensity: 0.88), // Houston
+        CityLight(lat: 19.43, lon: -99.13, radius: 5.5, intensity: 0.92), // Mexico City
+        CityLight(lat: -23.55, lon: -46.63, radius: 5.5, intensity: 0.92),// São Paulo
+        CityLight(lat: -34.60, lon: -58.38, radius: 4.8, intensity: 0.88) // Buenos Aires
     ]
 }

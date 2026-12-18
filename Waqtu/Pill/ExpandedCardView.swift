@@ -81,18 +81,18 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
         tintLayer.cornerRadius = radius
         visualEffect.layer?.addSublayer(tintLayer)
 
-        if !settings.solidBackground && !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
-            let earth = EarthBackdropView(location: settings.location)
-            earth.wantsLayer = true
-            earth.layer?.cornerRadius = radius
-            earth.layer?.masksToBounds = true
-            earth.alphaValue = CGFloat(settings.pillOpacity)
-            addSubview(earth)
-            self.earthBackdrop = earth
-        }
+        let earth = EarthBackdropView(location: settings.location, frame: bounds)
+        earth.layer?.cornerRadius = radius
+        earth.layer?.masksToBounds = true
+        earth.alphaValue = CGFloat(settings.pillOpacity)
+        addSubview(earth)
+        self.earthBackdrop = earth
+        // Keep visualEffect hidden while Metal Earth is active so NSVisualEffectView never interferes with CAMetalLayer compositing.
+        visualEffect.isHidden = earth.isMetalReady
 
         borderLayer.fillColor = NSColor.clear.cgColor
         borderLayer.lineWidth = 1.2
+        borderLayer.zPosition = 50
         layer?.addSublayer(borderLayer)
 
         dragHandle.wantsLayer = true
@@ -100,6 +100,7 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
         dragHandle.translatesAutoresizingMaskIntoConstraints = false
         addSubview(dragHandle)
 
+        stack.wantsLayer = true
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 10
@@ -171,6 +172,8 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
         let totalHeight = ceil(fitting.height) + 36
         frame.size = NSSize(width: cardWidth, height: totalHeight)
         updateLayers()
+        earthBackdrop?.frame = bounds
+        earthBackdrop?.needsLayout = true
     }
 
     func updateFocusTick(engine: PomodoroEngine, now: Date) {

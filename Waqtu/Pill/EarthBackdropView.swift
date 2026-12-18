@@ -20,29 +20,31 @@ final class EarthBackdropView: NSView {
     private var commandQueue: MTLCommandQueue?
     private var pipeline: MTLRenderPipelineState?
     private var atlasTexture: MTLTexture?
-    private var metalLayer: CAMetalLayer?
+    private let metalLayer = CAMetalLayer()
     private var animTimer: Timer?
     private let startTime = Date()
 
-    init(location: SavedLocation) {
+    var isMetalReady: Bool {
+        pipeline != nil && atlasTexture != nil && metalLayer.device != nil
+    }
+
+    init(location: SavedLocation, frame: NSRect = NSRect(x: 0, y: 0, width: 376, height: 480)) {
         self.location = location
-        super.init(frame: .zero)
-        wantsLayer = true
+        super.init(frame: frame)
+        // Per Apple AppKit docs: assign backing CAMetalLayer BEFORE setting wantsLayer = true
+        metalLayer.pixelFormat = .bgra8Unorm
+        metalLayer.isOpaque = false
+        metalLayer.framebufferOnly = true
+        metalLayer.frame = NSRect(origin: .zero, size: frame.size)
+        metalLayer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2.0
+        self.layer = metalLayer
+        self.wantsLayer = true
+        self.autoresizingMask = [.width, .height]
         setupMetal()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    override func makeBackingLayer() -> CALayer {
-        let layer = CAMetalLayer()
-        layer.pixelFormat = .bgra8Unorm
-        layer.isOpaque = true
-        layer.framebufferOnly = true
-        layer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2.0
-        self.metalLayer = layer
-        return layer
     }
 
     private func setupMetal() {
@@ -53,13 +55,12 @@ final class EarthBackdropView: NSView {
         self.device = device
         self.commandQueue = queue
 
-        let mLayer = (layer as? CAMetalLayer) ?? CAMetalLayer()
-        mLayer.device = device
-        mLayer.pixelFormat = .bgra8Unorm
-        mLayer.isOpaque = true
-        mLayer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2.0
-        self.layer = mLayer
-        self.metalLayer = mLayer
+        metalLayer.device = device
+        metalLayer.pixelFormat = .bgra8Unorm
+        metalLayer.isOpaque = false
+        metalLayer.framebufferOnly = true
+        metalLayer.frame = bounds
+        metalLayer.contentsScale = NSScreen.main?.backingScaleFactor ?? 2.0
 
         do {
             let library = try device.makeLibrary(source: Self.metalShaderSource, options: nil)
@@ -84,23 +85,38 @@ final class EarthBackdropView: NSView {
         nil
     }
 
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        syncLayerSizeAndRender()
+    }
+
     override func layout() {
         super.layout()
-        guard let mLayer = metalLayer else { return }
+        syncLayerSizeAndRender()
+    }
+
+    private func syncLayerSizeAndRender() {
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2.0
-        mLayer.contentsScale = scale
-        let w = max(1, Int(bounds.width * scale))
-        let h = max(1, Int(bounds.height * scale))
-        if Int(mLayer.drawableSize.width) != w || Int(mLayer.drawableSize.height) != h {
-            mLayer.drawableSize = CGSize(width: w, height: h)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        metalLayer.frame = bounds
+        metalLayer.contentsScale = scale
+        let w = max(1, Int((bounds.width * scale).rounded()))
+        let h = max(1, Int((bounds.height * scale).rounded()))
+        if Int(metalLayer.drawableSize.width) != w || Int(metalLayer.drawableSize.height) != h {
+            metalLayer.drawableSize = CGSize(width: w, height: h)
         }
+        CATransaction.commit()
         renderFrame()
     }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window != nil {
-            renderFrame()
+            if device == nil {
+                setupMetal()
+            }
+            syncLayerSizeAndRender()
             startAnimationIfAllowed()
         } else {
             teardown()
@@ -111,7 +127,6 @@ final class EarthBackdropView: NSView {
         animTimer?.invalidate()
         animTimer = nil
         guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
-            // Static high-precision real-time frame under Reduce Motion
             return
         }
         // Calm 20 FPS real-time satellite motion (drifting clouds, twinkling city lights, live Sun terminator)
@@ -135,12 +150,13 @@ final class EarthBackdropView: NSView {
     }
 
     private func renderFrame() {
-        guard let mLayer = metalLayer,
-              let pipeline,
+        guard let pipeline,
               let queue = commandQueue,
               let atlas = atlasTexture,
+              metalLayer.device != nil,
               bounds.width > 4, bounds.height > 4,
-              let drawable = mLayer.nextDrawable() else {
+              metalLayer.drawableSize.width >= 4, metalLayer.drawableSize.height >= 4,
+              let drawable = metalLayer.nextDrawable() else {
             return
         }
 
@@ -148,13 +164,14 @@ final class EarthBackdropView: NSView {
         let sun = SolarPosition.subsolarPoint(for: now)
         let sunLat = Float(sun.latitude * .pi / 180.0)
         let sunLon = Float(sun.longitude * .pi / 180.0)
+        // Right-handed sphere: +lon (East) maps to -Z so East is ALWAYS on the RIGHT!
         let sunDir = SIMD3<Float>(
             cos(sunLat) * cos(sunLon),
             sin(sunLat),
-            cos(sunLat) * sin(sunLon)
+            -cos(sunLat) * sin(sunLon)
         )
-
         let normSun = simd_normalize(sunDir)
+
         var uniforms = Uniforms(
             sunDirAndTime: SIMD4<Float>(normSun.x, normSun.y, normSun.z, Float(now.timeIntervalSince(startTime))),
             userAndAspect: SIMD4<Float>(
@@ -169,7 +186,7 @@ final class EarthBackdropView: NSView {
         pass.colorAttachments[0].texture = drawable.texture
         pass.colorAttachments[0].loadAction = .clear
         pass.colorAttachments[0].storeAction = .store
-        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.035, green: 0.055, blue: 0.105, alpha: 1.0)
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.032, green: 0.050, blue: 0.095, alpha: 1.0)
 
         guard let cmd = queue.makeCommandBuffer(),
               let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else {
@@ -187,7 +204,7 @@ final class EarthBackdropView: NSView {
 
     // MARK: - Embedded Metal Satellite-POV 3D Earth Shader
 
-    private static let metalShaderSource = """
+    static let metalShaderSource = """
     #include <metal_stdlib>
     using namespace metal;
 
@@ -213,7 +230,6 @@ final class EarthBackdropView: NSView {
         return out;
     }
 
-    // Fast lightweight hash & value noise for stars, terrain micro-detail, and drifting satellite clouds
     float hash21(float2 p) {
         p = fract(p * float2(123.34, 456.21));
         p += dot(p, p + 45.32);
@@ -255,51 +271,54 @@ final class EarthBackdropView: NSView {
         float userLonRad = u.userAndAspect.y;
         float aspect = u.userAndAspect.z;
 
-        // Screen coordinates centered so the curved Earth fills the lower-center orbital horizon dramatically
-        float2 p = (in.uv - float2(0.5, 0.42)) * float2(aspect, 1.0) * 2.15;
+        // Frame the globe prominently so the curved glowing limb sits dramatically in the upper card
+        // and the user's city (e.g., Bekasi) sits centered in satellite orbit view.
+        float2 p = (in.uv - float2(0.50, 0.44)) * float2(aspect, 1.0) * 1.78;
 
-        // Satellite orbital camera positioned above the user's real lat/lon (with subtle gentle sway)
-        float camLat = userLatRad + 0.03 * sin(time * 0.14);
+        // Orbital camera looking down at user's lat/lon (+lon East = -Z so East is on screen RIGHT!)
+        float camLat = userLatRad + 0.06 + 0.025 * sin(time * 0.14);
         float camLon = userLonRad + 0.025 * cos(time * 0.11);
 
         float3 camForward = -normalize(float3(
             cos(camLat) * cos(camLon),
             sin(camLat),
-            cos(camLat) * sin(camLon)
+            -cos(camLat) * sin(camLon)
         ));
         float3 worldUp = float3(0.0, 1.0, 0.0);
         float3 camRight = normalize(cross(camForward, worldUp));
         float3 camUp = normalize(cross(camRight, camForward));
 
-        // Orbital altitude (1.88 Earth radii gives iconic ISS / satellite POV curvature)
-        float camDist = 2.05;
+        // ISS / orbital satellite altitude showing iconic curved horizon & continent outlines
+        float camDist = 1.92;
         float3 ro = -camForward * camDist;
-        float3 rd = normalize(camForward * 1.45 + camRight * p.x + camUp * p.y);
+        float3 rd = normalize(camForward * 1.38 + camRight * p.x + camUp * p.y);
 
-        // Ray-sphere intersection against unit Earth sphere
         float b = dot(ro, rd);
         float c = dot(ro, ro) - 1.0;
         float disc = b * b - c;
 
-        // Deep space starfield background
-        float3 spaceCol = mix(float3(0.024, 0.039, 0.078), float3(0.050, 0.078, 0.135), in.uv.y);
-        float2 starCell = floor(in.uv * float2(160.0, 220.0));
+        // Deep space circular pinpoint starfield
+        float3 spaceCol = mix(float3(0.020, 0.032, 0.068), float3(0.042, 0.066, 0.125), in.uv.y);
+        float2 starGrid = in.uv * float2(70.0, 95.0);
+        float2 starCell = floor(starGrid);
+        float2 starLocal = fract(starGrid);
         float starRnd = hash21(starCell);
-        if (starRnd > 0.992) {
-            float twinkle = 0.65 + 0.35 * sin(time * (1.5 + starRnd * 4.0) + starRnd * 40.0);
-            spaceCol += float3(0.85, 0.92, 1.0) * twinkle * 0.55;
+        if (starRnd > 0.92) {
+            float2 starCenter = float2(hash21(starCell + 11.3), hash21(starCell + 27.9)) * 0.7 + 0.15;
+            float dist = length(starLocal - starCenter);
+            float starDot = smoothstep(0.14, 0.02, dist);
+            float twinkle = 0.60 + 0.40 * sin(time * (1.6 + starRnd * 3.5) + starRnd * 50.0);
+            spaceCol += float3(0.88, 0.94, 1.0) * starDot * twinkle * 0.85;
         }
 
-        // Outer atmospheric halo around the limb
+        // Outer glowing blue atmospheric rim around the planet limb
         float closestDist = length(ro - rd * min(0.0, b));
-        float haloFactor = exp(-max(0.0, closestDist - 1.0) * 14.0);
-        float sunSideHalo = clamp(dot(normalize(-camForward + camRight * p.x * 0.4 + camUp * p.y * 0.4), sunDir) * 0.5 + 0.5, 0.18, 1.0);
-        float3 haloColor = mix(float3(0.14, 0.28, 0.62), float3(0.32, 0.68, 1.0), sunSideHalo);
+        float haloFactor = exp(-max(0.0, closestDist - 1.0) * 11.5);
+        float sunSideHalo = clamp(dot(normalize(-camForward + camRight * p.x * 0.4 + camUp * p.y * 0.4), sunDir) * 0.5 + 0.5, 0.25, 1.0);
+        float3 haloColor = mix(float3(0.18, 0.38, 0.82), float3(0.38, 0.76, 1.0), sunSideHalo);
 
         if (disc < 0.0) {
-            float3 col = spaceCol + haloColor * haloFactor * 0.45;
-            // Subtle dark scrim so overlay UI text stays super legible
-            col = mix(col, float3(0.055, 0.078, 0.135), 0.36);
+            float3 col = spaceCol + haloColor * haloFactor * 0.78;
             return float4(col, 1.0);
         }
 
@@ -307,91 +326,92 @@ final class EarthBackdropView: NSView {
         float3 hitPos = ro + rd * tHit;
         float3 N = normalize(hitPos);
 
-        // Spherical coordinates (lat, lon) on Earth
         float lat = asin(clamp(N.y, -1.0, 1.0));
-        float lon = atan2(N.z, N.x); // -pi..pi
+        float lon = atan2(-N.z, N.x); // Matches P.z = -cos(lat)*sin(lon) so East (+lon) is RIGHT!
 
-        // Atlas UV (CGContext row 0 = -90°, Metal texture v=0 is top = +90° -> flip v)
+        // Equirectangular UV matching EarthAtlas CGContext (row 0 = -90°, Metal v=0 = +90°)
         float2 earthUV = float2(
             fract((lon / (2.0 * 3.14159265)) + 0.5),
             clamp(0.5 - (lat / 3.14159265), 0.002, 0.998)
         );
 
         float4 mapSample = atlas.sample(s, earthUV);
-        float land = smoothstep(0.25, 0.70, mapSample.r);
+        float land = smoothstep(0.22, 0.68, mapSample.r);
         float cityGlow = mapSample.g;
 
-        // Add subtle procedural coastline/terrain grain so continents look organic from orbit
-        float terrainNoise = fbm(earthUV * float2(34.0, 17.0));
-        float fineCity = smoothstep(0.62, 0.88, fbm(earthUV * float2(115.0, 58.0))) * land;
+        float terrainNoise = fbm(earthUV * float2(36.0, 18.0));
+        // Fine sparkling urban pinpoint grid so night cities look like real NASA Black Marble lights
+        float fineSparkle1 = smoothstep(0.54, 0.82, fbm(earthUV * float2(260.0, 130.0)));
+        float fineSparkle2 = smoothstep(0.62, 0.90, noise2(earthUV * float2(520.0, 260.0)));
+        float urbanTexture = mix(0.35, 1.0, fineSparkle1) + fineSparkle2 * 0.85;
 
-        // Real-time solar illumination dot product
+        // Real-time astronomical solar illumination
         float sunDot = dot(N, sunDir);
         float dayMask = smoothstep(-0.10, 0.14, sunDot);
-        float nightMask = smoothstep(0.08, -0.14, sunDot);
-        float twilightBand = exp(-pow((sunDot + 0.01) / 0.095, 2.0));
+        float nightMask = smoothstep(0.10, -0.12, sunDot);
+        float twilightBand = exp(-pow((sunDot + 0.01) / 0.10, 2.0));
 
-        // --- DAY SIDE COLORS ---
-        float3 oceanDay = mix(float3(0.05, 0.19, 0.44), float3(0.08, 0.34, 0.62), clamp(sunDot * 1.15, 0.0, 1.0));
+        // --- DAY SIDE ---
+        float3 oceanDay = mix(float3(0.05, 0.24, 0.54), float3(0.10, 0.42, 0.74), clamp(sunDot * 1.15, 0.0, 1.0));
         float aridFactor = exp(-pow((abs(lat) - 0.42) / 0.22, 2.0)) * smoothstep(0.35, 0.70, terrainNoise);
         float3 landDay = mix(
-            mix(float3(0.11, 0.36, 0.22), float3(0.22, 0.46, 0.26), terrainNoise),
-            float3(0.56, 0.48, 0.33),
+            mix(float3(0.12, 0.42, 0.25), float3(0.24, 0.54, 0.30), terrainNoise),
+            float3(0.62, 0.52, 0.36),
             aridFactor * 0.65
         );
-        float3 daySurface = mix(oceanDay, landDay, land) * (0.28 + 0.85 * max(0.0, sunDot));
+        float3 daySurface = mix(oceanDay, landDay, land) * (0.35 + 0.82 * max(0.0, sunDot));
 
-        // Specular sunlight glint on sunlit oceans
         float3 V = normalize(-rd);
         float3 H = normalize(sunDir + V);
-        float oceanSpec = pow(max(0.0, dot(N, H)), 36.0) * (1.0 - land) * dayMask * 0.42;
-        daySurface += float3(1.0, 0.92, 0.78) * oceanSpec;
+        float oceanSpec = pow(max(0.0, dot(N, H)), 32.0) * (1.0 - land) * dayMask * 0.50;
+        daySurface += float3(1.0, 0.93, 0.80) * oceanSpec;
 
-        // --- NIGHT SIDE COLORS (Satellite POV with glowing golden city lights!) ---
-        float3 oceanNight = float3(0.018, 0.032, 0.068);
-        float3 landNight = float3(0.038, 0.052, 0.092);
+        // --- NIGHT SIDE (Satellite POV with crisp sparkling golden city lights!) ---
+        float3 oceanNight = float3(0.020, 0.038, 0.088);
+        float3 landNight = float3(0.052, 0.075, 0.130);
         float3 nightSurface = mix(oceanNight, landNight, land);
 
-        // Warm golden-amber satellite city lights (brighter on night side, shimmer gently)
-        float shimmer = 0.90 + 0.10 * sin(time * 2.2 + earthUV.x * 120.0 + earthUV.y * 80.0);
-        float lights = clamp(cityGlow * 1.25 + fineCity * cityGlow * 0.75 + fineCity * 0.18, 0.0, 1.4);
-        float3 lightTint = mix(float3(1.0, 0.62, 0.18), float3(1.0, 0.86, 0.48), clamp(cityGlow, 0.0, 1.0));
-        nightSurface += lightTint * lights * nightMask * shimmer * 1.15;
+        float shimmer = 0.92 + 0.08 * sin(time * 2.2 + earthUV.x * 160.0 + earthUV.y * 95.0);
+        float cityCore = pow(clamp(cityGlow, 0.0, 1.0), 1.35) * urbanTexture;
+        float ruralTowns = smoothstep(0.76, 0.94, noise2(earthUV * float2(340.0, 170.0))) * land * 0.22;
+        float lights = clamp(cityCore * 1.65 + cityGlow * 0.28 + ruralTowns, 0.0, 1.7);
+        float3 lightTint = mix(float3(1.0, 0.56, 0.14), float3(1.0, 0.92, 0.62), clamp(cityCore, 0.0, 1.0));
+        nightSurface += lightTint * lights * nightMask * shimmer * 1.25;
 
         // Combine day & night + warm golden-coral sunrise/sunset twilight scattering
         float3 surface = mix(nightSurface, daySurface, dayMask);
-        float3 twilightCol = float3(0.98, 0.46, 0.24) * twilightBand * (0.38 + 0.25 * land);
+        float3 twilightCol = float3(1.0, 0.46, 0.22) * twilightBand * (0.55 + 0.30 * land);
         surface += twilightCol;
 
         // Real-time gently drifting satellite clouds
-        float2 cloudUV = earthUV + float2(time * 0.0022, sin(time * 0.05) * 0.001);
-        float clouds = smoothstep(0.49, 0.78, fbm(cloudUV * float2(14.0, 7.0)));
-        float3 cloudColor = mix(float3(0.10, 0.14, 0.24), float3(0.92, 0.95, 1.0), dayMask)
-            + float3(0.95, 0.55, 0.30) * twilightBand * 0.45;
-        surface = mix(surface, cloudColor, clouds * (0.14 + 0.34 * dayMask));
+        float2 cloudUV = earthUV + float2(time * 0.0025, sin(time * 0.05) * 0.001);
+        float clouds = smoothstep(0.50, 0.78, fbm(cloudUV * float2(14.0, 7.0)));
+        float3 cloudColor = mix(float3(0.14, 0.20, 0.34), float3(0.95, 0.97, 1.0), dayMask)
+            + float3(0.98, 0.56, 0.28) * twilightBand * 0.55;
+        surface = mix(surface, cloudColor, clouds * (0.16 + 0.38 * dayMask));
 
         // Fresnel orbital atmospheric limb glow
-        float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.2);
-        float3 atmoCol = mix(float3(0.16, 0.34, 0.75), float3(0.38, 0.74, 1.0), dayMask)
-            + float3(1.0, 0.48, 0.24) * twilightBand * 0.55;
-        surface += atmoCol * fresnel * 0.72;
+        float fresnel = pow(1.0 - max(0.0, dot(N, V)), 2.8);
+        float3 atmoCol = mix(float3(0.22, 0.48, 0.95), float3(0.42, 0.80, 1.0), dayMask)
+            + float3(1.0, 0.50, 0.24) * twilightBand * 0.65;
+        surface += atmoCol * fresnel * 0.95;
 
-        // Subtle pulsing orbital beacon right at user's city (e.g., Bekasi!)
+        // Glowing pulsing orbital beacon right at user's city (e.g., Bekasi!)
         float3 userVec = normalize(float3(
             cos(userLatRad) * cos(userLonRad),
             sin(userLatRad),
-            cos(userLatRad) * sin(userLonRad)
+            -cos(userLatRad) * sin(userLonRad)
         ));
         float angDist = acos(clamp(dot(N, userVec), -1.0, 1.0));
-        float pulse = 0.70 + 0.30 * sin(time * 2.8);
-        float beaconCore = smoothstep(0.022, 0.006, angDist);
-        float beaconRing = smoothstep(0.052, 0.032, angDist) * smoothstep(0.016, 0.032, angDist) * pulse;
-        float3 beaconCol = mix(float3(1.0, 0.78, 0.32), float3(0.32, 0.92, 0.78), dayMask);
-        surface += beaconCol * (beaconCore * 0.95 + beaconRing * 0.55);
+        float pulse = 0.68 + 0.32 * sin(time * 3.0);
+        float beaconCore = smoothstep(0.026, 0.006, angDist);
+        float beaconRing = smoothstep(0.060, 0.036, angDist) * smoothstep(0.018, 0.036, angDist) * pulse;
+        float3 beaconCol = mix(float3(1.0, 0.82, 0.34), float3(0.26, 0.95, 0.78), dayMask);
+        surface += beaconCol * (beaconCore * 1.15 + beaconRing * 0.75);
 
-        // Soft readable dark-glass scrim so schedule & focus text remains effortlessly crisp
-        float scrimStrength = mix(0.46, 0.62, dayMask);
-        float3 finalCol = mix(surface, float3(0.062, 0.086, 0.142), scrimStrength);
+        // Gentle readable scrim (strong enough for crisp white text, light enough so Earth shines clearly!)
+        float scrimStrength = mix(0.24, 0.42, dayMask);
+        float3 finalCol = mix(surface, float3(0.055, 0.078, 0.135), scrimStrength);
 
         return float4(finalCol, 1.0);
     }
