@@ -3,11 +3,11 @@ set -euo pipefail
 
 # Wal-Asri: Salah and Khusyuk — one-command macOS installer
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/Wal-Asri/main/install.sh | bash
 # Optional flags:
 #   --from-source   Build locally from Swift source instead of downloading the prebuilt DMG
 
-REPO="${WALASRI_REPO:-elfandrifitrah/waqtu}"
+REPO="${WALASRI_REPO:-elfandrifitrah/Wal-Asri}"
 BRANCH="${WALASRI_BRANCH:-main}"
 VERSION="${WALASRI_VERSION:-1.0.0}"
 INSTALL_DIR="/Applications"

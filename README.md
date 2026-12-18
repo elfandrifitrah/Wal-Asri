@@ -6,7 +6,7 @@
 
 **A calm, ultra-lightweight macOS floating pill for Islamic prayer (Salah) reminders and Salah-aware Focus (*Khusyuk*).**
 
-[![macOS 14+](https://img.shields.io/badge/macOS-14%20Sonoma%2B-0f172a?logo=apple&logoColor=white)](https://github.com/elfandrifitrah/waqtu)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%20Sonoma%2B-0f172a?logo=apple&logoColor=white)](https://github.com/elfandrifitrah/Wal-Asri)
 [![Universal Binary](https://img.shields.io/badge/Arch-Apple%20Silicon%20%26%20Intel-1e3a8a)](#user-guide-install--run-via-terminal)
 [![Swift 6](https://img.shields.io/badge/Swift-6.0-f97316?logo=swift&logoColor=white)](Package.swift)
 [![Idle Memory](https://img.shields.io/badge/Idle%20RAM-~17%20MB-15803d)](#performance)
@@ -35,7 +35,7 @@ Press **`⌘ + Space`**, type **`Terminal`**, and press **`Enter`**.
 Paste this command into Terminal and press **`Enter`**:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/Wal-Asri/main/install.sh | bash
 ```
 
 What this does automatically:
@@ -59,18 +59,18 @@ On first launch, follow the 3 short setup screens:
 | **Run / Open Wal-Asri** | `open -a Wal-Asri` |
 | **Quit / Stop Wal-Asri** | `pkill -x Wal-Asri` |
 | **Restart Wal-Asri** | `pkill -x Wal-Asri; open -a Wal-Asri` |
-| **Update to latest version** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh \| bash` |
-| **Uninstall completely** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/uninstall.sh \| bash` |
+| **Update to latest version** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/Wal-Asri/main/install.sh \| bash` |
+| **Uninstall completely** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/Wal-Asri/main/uninstall.sh \| bash` |
 
 ### Other Install Methods
 
-- **Manual DMG download:** Download [`Wal-Asri-1.0.0.dmg`](https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/releases/Wal-Asri-1.0.0.dmg), double-click it, and drag **Wal-Asri** into **Applications**. If macOS Gatekeeper blocks first launch, run:
+- **Manual DMG download:** Download [`Wal-Asri-1.0.0.dmg`](https://raw.githubusercontent.com/elfandrifitrah/Wal-Asri/main/releases/Wal-Asri-1.0.0.dmg), double-click it, and drag **Wal-Asri** into **Applications**. If macOS Gatekeeper blocks first launch, run:
   ```bash
   xattr -cr /Applications/Wal-Asri.app && open -a Wal-Asri
   ```
 - **Build & install from Swift source:**
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash -s -- --from-source
+  curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/Wal-Asri/main/install.sh | bash -s -- --from-source
   ```
 
 ---
@@ -136,8 +136,8 @@ The always-on pill and menu bar are built in **plain AppKit + Core Animation** w
 <summary>Commands for building, testing, auditing entitlements, and creating a DMG</summary>
 
 ```bash
-git clone https://github.com/elfandrifitrah/waqtu.git
-cd waqtu
+git clone https://github.com/elfandrifitrah/Wal-Asri.git
+cd Wal-Asri
 
 # Run core domain unit tests (37 assertions)
 swift run ShalatCoreTestRunner
@@ -170,7 +170,7 @@ If you downloaded the `.dmg` manually in a browser instead of using `install.sh`
 <summary>Uninstall</summary>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/Wal-Asri/main/uninstall.sh | bash
 ```
 
 </details>
