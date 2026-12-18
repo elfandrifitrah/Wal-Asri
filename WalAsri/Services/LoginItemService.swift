@@ -5,7 +5,7 @@ import ServiceManagement
 /// Manages opt-in "Open at Login" via SMAppService (off by default per App Store Guideline 2.4.5).
 @MainActor
 final class LoginItemService {
-    private let logger = Logger(subsystem: "com.tristanarkanantapratama.waqtu", category: "LoginItem")
+    private let logger = Logger(subsystem: "com.tristanarkanantapratama.walasri", category: "LoginItem")
 
     var isEnabled: Bool {
         SMAppService.mainApp.status == .enabled

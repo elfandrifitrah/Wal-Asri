@@ -1,6 +1,6 @@
 import Foundation
 
-/// All daily Islamic prayer and reference times supported by Waqtu.
+/// All daily Islamic prayer and reference times supported by Wal-Asri.
 public enum PrayerKind: String, Codable, CaseIterable, Sendable, Identifiable {
     case imsak
     case fajr

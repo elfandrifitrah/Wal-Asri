@@ -278,7 +278,7 @@ struct SettingsView: View {
                 // About Waqtu row (always reachable from Settings)
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.tr("app.name"))
+                        Text(L10n.tr("app.full_name"))
                             .font(.system(.subheadline, design: .rounded).weight(.semibold))
                             .foregroundStyle(WaqtuStyle.primaryText)
                         Text(L10n.tr("about.author"))

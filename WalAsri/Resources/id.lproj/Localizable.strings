@@ -1,5 +1,6 @@
 /* App */
-"app.name" = "Waqtu";
+"app.name" = "Wal-Asri";
+"app.full_name" = "Wal-Asri: Salah and Khusyuk";
 "app.tagline" = "Pengingat waktu shalat yang lembut dan fokus tenang untuk Mac Anda.";
 
 /* Prayer names */
@@ -64,8 +65,8 @@
 "menu.mute_forever" = "Hening sampai saya nyalakan";
 "menu.unmute" = "Nyalakan Suara";
 "menu.settings" = "Pengaturan…";
-"menu.about" = "Tentang Waqtu";
-"menu.quit" = "Keluar dari Waqtu";
+"menu.about" = "Tentang Wal-Asri";
+"menu.quit" = "Keluar dari Wal-Asri";
 
 /* Sizes */
 "size.small" = "S";
@@ -115,7 +116,7 @@
 "settings.time_24" = "24 jam (15:12)";
 "settings.time_12" = "12 jam (3:12 PM)";
 "settings.pin_mode" = "Posisi pil";
-"settings.open_at_login" = "Buka Waqtu saat Mac dinyalakan";
+"settings.open_at_login" = "Buka Wal-Asri saat Mac dinyalakan";
 "settings.show_dock_icon" = "Tampilkan ikon di Dock";
 "settings.disclaimer" = "Waktu shalat dihitung secara astronomis. Silakan sesuaikan dengan jadwal masjid setempat atau Kemenag RI.";
 
@@ -132,7 +133,7 @@
 "onboarding.step3.hint3" = "Klik pil kapan saja untuk melihat jadwal lengkap hari ini.";
 "onboarding.back" = "Kembali";
 "onboarding.next" = "Lanjut";
-"onboarding.finish" = "Mulai gunakan Waqtu";
+"onboarding.finish" = "Mulai gunakan Wal-Asri";
 
 /* About */
 "about.version" = "Versi %@";

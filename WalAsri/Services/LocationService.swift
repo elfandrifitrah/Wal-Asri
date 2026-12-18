@@ -14,7 +14,7 @@ enum LocationLookupResult: Sendable {
 /// CLLocationManager is instantiated only while locating and released immediately afterward.
 @MainActor
 final class LocationService: NSObject, CLLocationManagerDelegate {
-    private let logger = Logger(subsystem: "com.tristanarkanantapratama.waqtu", category: "Location")
+    private let logger = Logger(subsystem: "com.tristanarkanantapratama.walasri", category: "Location")
     private var manager: CLLocationManager?
     private var completion: ((LocationLookupResult) -> Void)?
 

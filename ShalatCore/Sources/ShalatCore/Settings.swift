@@ -333,9 +333,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
 /// Safe UserDefaults persistence for AppSettings and Focus snapshot.
 public final class SettingsStore: @unchecked Sendable {
     private let defaults: UserDefaults
-    private let settingsKey = "waqtu.settings.v1"
-    private let focusKey = "waqtu.focus_state.v1"
-    private let frameKey = "waqtu.pill_origin.v1"
+    private let settingsKey = "walasri.settings.v1"
+    private let focusKey = "walasri.focus_state.v1"
+    private let frameKey = "walasri.pill_origin.v1"
 
     public init(userDefaults: UserDefaults = .standard) {
         self.defaults = userDefaults

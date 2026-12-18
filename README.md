@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/assets/waqtu-icon.png" alt="Waqtu App Icon" width="108" height="108" />
+<img src="docs/assets/wal-asri-icon.png" alt="Wal-Asri App Icon" width="108" height="108" />
 
-# Waqtu
+# Wal-Asri: Salah and Khusyuk
 
-**A calm, ultra-lightweight macOS floating pill for Islamic prayer (Shalat) reminders and Shalat-aware Focus.**
+**A calm, ultra-lightweight macOS floating pill for Islamic prayer (Salah) reminders and Salah-aware Focus (*Khusyuk*).**
 
 [![macOS 14+](https://img.shields.io/badge/macOS-14%20Sonoma%2B-0f172a?logo=apple&logoColor=white)](https://github.com/elfandrifitrah/waqtu)
 [![Universal Binary](https://img.shields.io/badge/Arch-Apple%20Silicon%20%26%20Intel-1e3a8a)](#user-guide-install--run-via-terminal)
@@ -21,7 +21,7 @@
 ---
 
 <p align="center">
-  <img src="docs/assets/waqtu-preview.svg" alt="Waqtu Floating Pill, Expanded Schedule, and Prayer-Time Card Preview" width="880" />
+  <img src="docs/assets/wal-asri-preview.svg" alt="Wal-Asri Floating Pill, Expanded Schedule, and Prayer-Time Card Preview" width="880" />
 </p>
 
 ## User Guide: Install & Run via Terminal
@@ -39,16 +39,16 @@ curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.s
 ```
 
 What this does automatically:
-1. Downloads and verifies the Universal disk image (`Waqtu-1.0.0.dmg`, `2.0 MB`).
-2. Installs `Waqtu.app` into `/Applications`.
+1. Downloads and verifies the Universal disk image (`Wal-Asri-1.0.0.dmg`, `2.0 MB`).
+2. Installs `Wal-Asri.app` into `/Applications`.
 3. Clears the macOS quarantine flag so it opens cleanly without Gatekeeper warnings.
-4. Launches **Waqtu** automatically.
+4. Launches **Wal-Asri** automatically.
 
 ### Step 3 — Quick First-Launch Setup
 On first launch, follow the 3 short setup screens:
-1. **Where are you?** — Click **Use my location** or type your city (e.g., *Jakarta*, *London*, *Tokyo*).
+1. **Where are you?** — Click **Use my location** or type your city (e.g., *Bekasi*, *Jakarta*, *London*, *Tokyo*).
 2. **How should I remind you?** — Pick **Chime** or **Silent glow** and allow notifications.
-3. **You're all set!** — Optionally check *"Open Waqtu when my Mac starts"* and click **Start using Waqtu**.
+3. **You're all set!** — Optionally check *"Open Wal-Asri when my Mac starts"* and click **Start using Wal-Asri**.
 
 ---
 
@@ -56,17 +56,17 @@ On first launch, follow the 3 short setup screens:
 
 | Goal | Terminal Command |
 |---|---|
-| **Run / Open Waqtu** | `open -a Waqtu` |
-| **Quit / Stop Waqtu** | `pkill -x Waqtu` |
-| **Restart Waqtu** | `pkill -x Waqtu; open -a Waqtu` |
+| **Run / Open Wal-Asri** | `open -a Wal-Asri` |
+| **Quit / Stop Wal-Asri** | `pkill -x Wal-Asri` |
+| **Restart Wal-Asri** | `pkill -x Wal-Asri; open -a Wal-Asri` |
 | **Update to latest version** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh \| bash` |
 | **Uninstall completely** | `curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/uninstall.sh \| bash` |
 
 ### Other Install Methods
 
-- **Manual DMG download:** Download [`Waqtu-1.0.0.dmg`](https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/releases/Waqtu-1.0.0.dmg), double-click it, and drag **Waqtu** into **Applications**. If macOS Gatekeeper blocks first launch, run:
+- **Manual DMG download:** Download [`Wal-Asri-1.0.0.dmg`](https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/releases/Wal-Asri-1.0.0.dmg), double-click it, and drag **Wal-Asri** into **Applications**. If macOS Gatekeeper blocks first launch, run:
   ```bash
-  xattr -cr /Applications/Waqtu.app && open -a Waqtu
+  xattr -cr /Applications/Wal-Asri.app && open -a Wal-Asri
   ```
 - **Build & install from Swift source:**
   ```bash
@@ -77,13 +77,13 @@ On first launch, follow the 3 short setup screens:
 
 ## Real-Time Satellite Earth
 
-When you expand the floating pill, Waqtu renders a **live GPU-accelerated 3D Earth** (Apple Metal) centered over your selected city. It tracks the real astronomical Sun position in real time — glowing golden satellite city lights at night, a warm sunrise/sunset terminator sweeping East → West, and sunlit oceans & drifting clouds by day — and releases GPU memory completely the moment you collapse back to the pill.
+When you expand the floating pill, **Wal-Asri** renders a **live GPU-accelerated 3D Earth** (Apple Metal) centered over your selected city. It tracks the real astronomical Sun position in real time — glowing golden satellite city lights at night, a warm sunrise/sunset terminator sweeping East → West, and sunlit oceans & drifting clouds by day — and releases GPU memory completely the moment you collapse back to the pill.
 
 <div align="center">
 
 | Night (21:50 WIB · Bekasi) | Sunrise (05:38 WIB · Bekasi) | Day (12:00 WIB · Bekasi) |
 | :---: | :---: | :---: |
-| <img src="docs/assets/earth-night.png" alt="Waqtu Satellite Earth at Night over Bekasi" width="230" /> | <img src="docs/assets/earth-sunrise.png" alt="Waqtu Satellite Earth at Sunrise over Bekasi" width="230" /> | <img src="docs/assets/earth-day.png" alt="Waqtu Satellite Earth at Daytime over Bekasi" width="230" /> |
+| <img src="docs/assets/earth-night.png" alt="Wal-Asri Satellite Earth at Night over Bekasi" width="230" /> | <img src="docs/assets/earth-sunrise.png" alt="Wal-Asri Satellite Earth at Sunrise over Bekasi" width="230" /> | <img src="docs/assets/earth-day.png" alt="Wal-Asri Satellite Earth at Daytime over Bekasi" width="230" /> |
 
 </div>
 
@@ -95,7 +95,7 @@ When you expand the floating pill, Waqtu renders a **live GPU-accelerated 3D Ear
 |---|---|
 | **Floating Desktop Pill** | Compact deep dark-glass pill that floats across all Spaces and full-screen apps without stealing keyboard focus. Pin it **Always on Top**, **Desktop Wallpaper level**, or hide to the **Menu Bar**. |
 | **Live Satellite Earth Backdrop** | GPU Metal 3D globe in the expanded card showing real-time Earth rotation, day/night terminator, glowing night city lights, drifting clouds, and a pulsing beacon on your city — freed automatically when collapsed. |
-| **Shalat-Aware Focus** | Plain-language **Focus / Rest** timer with a Core Animation progress ring. Warns if a session overlaps an upcoming Fardhu prayer (offering to trim to prayer time) and auto-pauses when prayer arrives. |
+| **Salah-Aware Focus (*Khusyuk*)** | Plain-language **Focus / Rest** timer with a Core Animation progress ring. Warns if a session overlaps an upcoming Fardhu prayer (offering to trim to prayer time) and auto-pauses when prayer arrives. |
 | **100% Offline Prayer Math** | Powered by pinned [Adhan-Swift 1.5.0](https://github.com/batoulapps/adhan-swift). Defaults to **Kemenag RI**, plus MUIS, JAKIM, MWL, ISNA, Umm al-Qura, Egyptian, Karachi, Turkey, Dubai, high-latitude rules, Friday **Jumu'ah** early reminder, optional Imsak/Sunrise/Dhuha, and ±30 min offsets. |
 | **Clear for Every Age** | Designed to be understood at a glance by kids and grandparents alike: **SF Pro Rounded**, monospaced digits, always-colorful prayer icons & times (even after Isya), **S / M / L / XL** sizing, unified dark-glass Settings/Onboarding/About, VoiceOver support, and **English + Bahasa Indonesia**. |
 | **Respectful Alerts** | Configurable pre-reminder + on-time arrival card (with 1-click **Preview card** in Settings), self-made gentle chime or silent visual glow, timed **Mute** (1 hour / next prayer / indefinite), and **late-wake silence** if your Mac was asleep. |
@@ -126,7 +126,7 @@ The always-on pill and menu bar are built in **plain AppKit + Core Animation** w
 | **Drag pill or card** | Move anywhere on screen (remembers position) |
 | **`Space`** *(card open)* | Start / Pause Focus |
 | **`Ctrl + Option + P`** | Toggle floating pill visibility |
-| **Right-click pill / Menu Bar / Dock** | Size, Pin mode, Mute, Settings (`⌘,`), Quit (`⌘Q`) |
+| **Right-click pill / Menu Bar / Dock** | Size, Pin mode, Mute, Settings (`⌘,`), About, Quit (`⌘Q`) |
 
 ---
 
@@ -142,10 +142,10 @@ cd waqtu
 # Run core domain unit tests (37 assertions)
 swift run ShalatCoreTestRunner
 
-# Build Waqtu.app for your current Mac architecture
+# Build Wal-Asri.app for your current Mac architecture
 bash scripts/bundle_app.sh
 
-# Build Universal Waqtu.app (arm64 + x86_64) and package Waqtu-1.0.0.dmg
+# Build Universal Wal-Asri.app (arm64 + x86_64) and package Wal-Asri-1.0.0.dmg
 bash scripts/create_dmg.sh
 
 # Audit exact least-privilege App Sandbox entitlements & PrivacyInfo.xcprivacy
@@ -161,8 +161,8 @@ bash scripts/measure.sh
 <summary>First launch note (macOS Gatekeeper for manual DMG installs)</summary>
 
 If you downloaded the `.dmg` manually in a browser instead of using `install.sh`, macOS Gatekeeper may warn on first launch because this community build is ad-hoc signed rather than notarized:
-1. Drag `Waqtu.app` into **Applications**, attempt to open it once, then go to **System Settings → Privacy & Security → Open Anyway**, **or**
-2. Run `xattr -cr /Applications/Waqtu.app` in Terminal.
+1. Drag `Wal-Asri.app` into **Applications**, attempt to open it once, then go to **System Settings → Privacy & Security → Open Anyway**, **or**
+2. Run `xattr -cr /Applications/Wal-Asri.app` in Terminal.
 
 </details>
 

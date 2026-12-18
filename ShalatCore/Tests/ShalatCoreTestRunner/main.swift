@@ -162,10 +162,10 @@ runTest("Settings clamping, 2-decimal coordinate rounding, and corrupt JSON fall
     check(clamped.minuteOffsets.fajr == 30 && clamped.minuteOffsets.isha == -30, "Offsets clamped ±30")
     check(clamped.focusMinutes == 1 && clamped.pillOpacity == 0.30, "Focus & opacity clamped")
 
-    let suite = "waqtu.selftest.\(UUID().uuidString)"
+    let suite = "walasri.selftest.\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
-    defaults.set(Data("{corrupt".utf8), forKey: "waqtu.settings.v1")
+    defaults.set(Data("{corrupt".utf8), forKey: "walasri.settings.v1")
     let store = SettingsStore(userDefaults: defaults)
     check(store.loadSettings() == AppSettings(), "Corrupt JSON falls back cleanly to defaults")
 }

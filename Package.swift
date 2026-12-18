@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "Waqtu",
+    name: "WalAsri",
     defaultLocalization: "en",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .library(name: "ShalatCore", targets: ["ShalatCore"]),
-        .executable(name: "Waqtu", targets: ["Waqtu"])
+        .executable(name: "Wal-Asri", targets: ["WalAsri"])
     ],
     dependencies: [
         .package(url: "https://github.com/batoulapps/adhan-swift.git", exact: "1.5.0")
@@ -23,11 +23,11 @@ let package = Package(
             path: "ShalatCore/Sources/ShalatCore"
         ),
         .executableTarget(
-            name: "Waqtu",
+            name: "WalAsri",
             dependencies: ["ShalatCore"],
-            path: "Waqtu",
+            path: "WalAsri",
             exclude: [
-                "Waqtu.entitlements",
+                "WalAsri.entitlements",
                 "Info.plist",
                 "PrivacyInfo.xcprivacy"
             ],

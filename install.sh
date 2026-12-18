@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Waqtu one-command macOS installer
+# Wal-Asri: Salah and Khusyuk — one-command macOS installer
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.sh | bash
 # Optional flags:
 #   --from-source   Build locally from Swift source instead of downloading the prebuilt DMG
 
-REPO="${WAQTU_REPO:-elfandrifitrah/waqtu}"
-BRANCH="${WAQTU_BRANCH:-main}"
-VERSION="${WAQTU_VERSION:-1.0.0}"
+REPO="${WALASRI_REPO:-elfandrifitrah/waqtu}"
+BRANCH="${WALASRI_BRANCH:-main}"
+VERSION="${WALASRI_VERSION:-1.0.0}"
 INSTALL_DIR="/Applications"
-APP_NAME="Waqtu.app"
+APP_NAME="Wal-Asri.app"
 FROM_SOURCE=0
 
 for arg in "$@"; do
@@ -21,17 +21,17 @@ for arg in "$@"; do
 done
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
-    echo "Error: Waqtu is a macOS application (requires macOS 14 Sonoma or newer)." >&2
+    echo "Error: Wal-Asri is a macOS application (requires macOS 14 Sonoma or newer)." >&2
     exit 1
 fi
 
 MACOS_MAJOR="$(sw_vers -productVersion | awk -F. '{print $1}')"
 if (( MACOS_MAJOR < 14 )); then
-    echo "Error: Waqtu requires macOS 14 Sonoma or newer (detected macOS $(sw_vers -productVersion))." >&2
+    echo "Error: Wal-Asri requires macOS 14 Sonoma or newer (detected macOS $(sw_vers -productVersion))." >&2
     exit 1
 fi
 
-WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/waqtu-install.XXXXXX")"
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/wal-asri-install.XXXXXX")"
 MOUNT_DIR=""
 
 cleanup() {
@@ -43,11 +43,11 @@ cleanup() {
 trap cleanup EXIT
 
 install_from_dmg() {
-    local dmg_file="$WORK_DIR/Waqtu.dmg"
-    local release_url="https://github.com/${REPO}/releases/latest/download/Waqtu-${VERSION}.dmg"
-    local raw_url="https://raw.githubusercontent.com/${REPO}/${BRANCH}/releases/Waqtu-${VERSION}.dmg"
+    local dmg_file="$WORK_DIR/Wal-Asri.dmg"
+    local release_url="https://github.com/${REPO}/releases/latest/download/Wal-Asri-${VERSION}.dmg"
+    local raw_url="https://raw.githubusercontent.com/${REPO}/${BRANCH}/releases/Wal-Asri-${VERSION}.dmg"
 
-    echo "==> Downloading Waqtu ${VERSION} (Universal: Apple Silicon + Intel)..."
+    echo "==> Downloading Wal-Asri ${VERSION} (Universal: Apple Silicon + Intel)..."
     if ! curl -fSL --progress-bar "$release_url" -o "$dmg_file" 2>/dev/null; then
         curl -fSL --progress-bar "$raw_url" -o "$dmg_file"
     fi
@@ -75,7 +75,7 @@ install_from_source() {
 
     echo "==> Cloning ${REPO}..."
     git clone --depth 1 --branch "$BRANCH" "https://github.com/${REPO}.git" "$WORK_DIR/src"
-    echo "==> Building Waqtu from source..."
+    echo "==> Building Wal-Asri from source..."
     bash "$WORK_DIR/src/scripts/bundle_app.sh"
     install_app_bundle "$WORK_DIR/src/build/$APP_NAME"
 }
@@ -84,7 +84,8 @@ install_app_bundle() {
     local src_app="$1"
     local target_app="$INSTALL_DIR/$APP_NAME"
 
-    # Stop any running instance cleanly before replacing
+    # Stop any running instance (including previous Waqtu name) cleanly before replacing
+    pkill -x Wal-Asri 2>/dev/null || true
     pkill -x Waqtu 2>/dev/null || true
 
     echo "==> Installing to $target_app..."
@@ -106,9 +107,9 @@ else
     install_from_dmg
 fi
 
-echo "==> Launching Waqtu..."
+echo "==> Launching Wal-Asri..."
 open "$INSTALL_DIR/$APP_NAME"
 
 echo ""
-echo "Waqtu is installed at $INSTALL_DIR/$APP_NAME."
+echo "Wal-Asri: Salah and Khusyuk is installed at $INSTALL_DIR/$APP_NAME."
 echo "Tip: Click the floating pill to expand, drag to move, or press Ctrl+Option+P to show/hide."

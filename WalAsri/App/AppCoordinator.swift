@@ -15,7 +15,7 @@ final class AppCoordinator {
         case prayerAlert(ScheduledPrayerAlert)
     }
 
-    private let logger = Logger(subsystem: "com.tristanarkanantapratama.waqtu", category: "Coordinator")
+    private let logger = Logger(subsystem: "com.tristanarkanantapratama.walasri", category: "Coordinator")
     private let store = SettingsStore()
     private let calculator = PrayerCalculator()
     private let alertPlanner = AlertPlanner()

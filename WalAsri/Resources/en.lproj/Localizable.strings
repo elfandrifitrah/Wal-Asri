@@ -1,5 +1,6 @@
 /* App */
-"app.name" = "Waqtu";
+"app.name" = "Wal-Asri";
+"app.full_name" = "Wal-Asri: Salah and Khusyuk";
 "app.tagline" = "Gentle prayer reminders and calm focus for your Mac.";
 
 /* Prayer names */
@@ -64,8 +65,8 @@
 "menu.mute_forever" = "Mute until I turn it on";
 "menu.unmute" = "Turn Sound On";
 "menu.settings" = "Settings…";
-"menu.about" = "About Waqtu";
-"menu.quit" = "Quit Waqtu";
+"menu.about" = "About Wal-Asri";
+"menu.quit" = "Quit Wal-Asri";
 
 /* Sizes */
 "size.small" = "S";
@@ -115,7 +116,7 @@
 "settings.time_24" = "24-hour (15:12)";
 "settings.time_12" = "12-hour (3:12 PM)";
 "settings.pin_mode" = "Floating placement";
-"settings.open_at_login" = "Open Waqtu when my Mac starts";
+"settings.open_at_login" = "Open Wal-Asri when my Mac starts";
 "settings.show_dock_icon" = "Show icon in Dock";
 "settings.disclaimer" = "Prayer times are calculated mathematically. Please verify with your local mosque or Kemenag schedule.";
 
@@ -132,7 +133,7 @@
 "onboarding.step3.hint3" = "Click the pill anytime to see today's full schedule.";
 "onboarding.back" = "Back";
 "onboarding.next" = "Continue";
-"onboarding.finish" = "Start using Waqtu";
+"onboarding.finish" = "Start using Wal-Asri";
 
 /* About */
 "about.version" = "Version %@";

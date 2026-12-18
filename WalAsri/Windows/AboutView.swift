@@ -14,9 +14,10 @@ struct AboutView: View {
                 .background(WaqtuStyle.accent.opacity(0.18), in: Circle())
                 .padding(.top, 14)
 
-            Text(L10n.tr("app.name"))
-                .font(.system(.title2, design: .rounded).bold())
+            Text(L10n.tr("app.full_name"))
+                .font(.system(.title3, design: .rounded).bold())
                 .foregroundStyle(WaqtuStyle.primaryText)
+                .multilineTextAlignment(.center)
 
             Text(L10n.tr("about.version", versionString))
                 .font(.system(.subheadline, design: .rounded))

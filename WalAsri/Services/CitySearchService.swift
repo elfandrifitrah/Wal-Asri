@@ -18,7 +18,7 @@ final class CitySearchService: NSObject, ObservableObject, MKLocalSearchComplete
     @Published private(set) var results: [CitySearchResult] = []
     @Published private(set) var isSearching: Bool = false
 
-    private let logger = Logger(subsystem: "com.tristanarkanantapratama.waqtu", category: "CitySearch")
+    private let logger = Logger(subsystem: "com.tristanarkanantapratama.walasri", category: "CitySearch")
     private var completer: MKLocalSearchCompleter?
     private var completionsByID: [String: MKLocalSearchCompletion] = [:]
     private var debounceTask: Task<Void, Never>?

@@ -41,12 +41,12 @@ struct SettingsTests {
         #expect(raw.shortRestMinutes == 60)
         #expect(raw.pillOpacity == 0.30)
 
-        let suiteName = "waqtu.test.\(UUID().uuidString)"
+        let suiteName = "walasri.test.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         // Inject corrupt JSON bytes
-        defaults.set(Data("not valid json {{{".utf8), forKey: "waqtu.settings.v1")
+        defaults.set(Data("not valid json {{{".utf8), forKey: "walasri.settings.v1")
         let store = SettingsStore(userDefaults: defaults)
         let loaded = store.loadSettings()
         #expect(loaded == AppSettings())

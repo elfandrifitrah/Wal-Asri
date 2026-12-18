@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_DIR="${1:-$ROOT_DIR/build/Waqtu.app}"
+APP_DIR="${1:-$ROOT_DIR/build/Wal-Asri.app}"
 
 if [[ ! -d "$APP_DIR" ]]; then
     echo "FAIL: $APP_DIR not found. Run scripts/bundle_app.sh first." >&2

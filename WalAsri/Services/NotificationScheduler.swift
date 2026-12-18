@@ -7,7 +7,7 @@ import UserNotifications
 /// and delivers instant banners for missed prayers or completed Focus sessions.
 @MainActor
 final class NotificationScheduler {
-    private let logger = Logger(subsystem: "com.tristanarkanantapratama.waqtu", category: "Notifications")
+    private let logger = Logger(subsystem: "com.tristanarkanantapratama.walasri", category: "Notifications")
     private let planner = AlertPlanner()
 
     /// UNUserNotificationCenter requires a real app bundle identifier; safely no-op in raw CLI runs.

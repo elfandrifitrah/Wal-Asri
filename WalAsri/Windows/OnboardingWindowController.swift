@@ -13,7 +13,7 @@ final class OnboardingWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: true
         )
-        window.title = L10n.tr("app.name")
+        window.title = L10n.tr("app.full_name")
         WaqtuStyle.applyWindowChrome(window)
         window.center()
         window.isReleasedWhenClosed = false

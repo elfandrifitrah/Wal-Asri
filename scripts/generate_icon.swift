@@ -5,7 +5,7 @@ import Foundation
 /// Generates a clean, original 1024px macOS icon (.icns) using CoreGraphics.
 let scriptPath = CommandLine.arguments[0]
 let repoRoot = URL(fileURLWithPath: scriptPath).deletingLastPathComponent().deletingLastPathComponent()
-let outIcns = repoRoot.appendingPathComponent("Waqtu/Resources/AppIcon.icns")
+let outIcns = repoRoot.appendingPathComponent("WalAsri/Resources/AppIcon.icns")
 
 func renderIcon(size: Int) -> NSImage {
     let s = CGFloat(size)
@@ -113,7 +113,7 @@ func renderIcon(size: Int) -> NSImage {
     return image
 }
 
-let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent("WaqtuIcon-\(UUID().uuidString).iconset")
+let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent("WalAsriIcon-\(UUID().uuidString).iconset")
 try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: tmpDir) }
 

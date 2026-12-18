@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_DIR="${1:-$ROOT_DIR/build/Waqtu.app}"
-BIN_PATH="$APP_DIR/Contents/MacOS/Waqtu"
+APP_DIR="${1:-$ROOT_DIR/build/Wal-Asri.app}"
+BIN_PATH="$APP_DIR/Contents/MacOS/Wal-Asri"
 
 if [[ ! -x "$BIN_PATH" ]]; then
     echo "FAIL: $BIN_PATH not found. Run scripts/bundle_app.sh first." >&2
@@ -19,7 +19,7 @@ if (( SIZE_KB > 5120 )); then
     exit 1
 fi
 
-echo "==> Launching Waqtu in steady-state pill-only idle mode"
+echo "==> Launching Wal-Asri in steady-state pill-only idle mode"
 "$BIN_PATH" --pill-only >/dev/null 2>&1 &
 APP_PID=$!
 trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
@@ -27,7 +27,7 @@ trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
 sleep 5
 
 if ! kill -0 "$APP_PID" 2>/dev/null; then
-    echo "FAIL: Waqtu exited unexpectedly during launch" >&2
+    echo "FAIL: Wal-Asri exited unexpectedly during launch" >&2
     exit 1
 fi
 

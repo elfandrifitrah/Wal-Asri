@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates a gentle, original, warm 3-note chime (~2.6s) owned by Waqtu
+Generates a gentle, original, warm 3-note chime (~2.6s) Wal-Asri
 and converts it to Core Audio Format (.caf, IMA4) suitable for both in-app
 playback and macOS UNNotificationSound (< 30s limit).
 """
@@ -57,7 +57,7 @@ def synthesize() -> bytes:
 
 def main() -> None:
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    out_path = os.path.join(repo_root, "Waqtu", "Resources", "chime.caf")
+    out_path = os.path.join(repo_root, "WalAsri", "Resources", "chime.caf")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
     pcm = synthesize()

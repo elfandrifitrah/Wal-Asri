@@ -5,7 +5,7 @@ import os
 /// Plays our self-made gentle chime (~50 KB .caf) on demand and frees AVAudioPlayer immediately after playback.
 @MainActor
 final class ChimePlayer: NSObject, AVAudioPlayerDelegate {
-    private let logger = Logger(subsystem: "com.tristanarkanantapratama.waqtu", category: "Audio")
+    private let logger = Logger(subsystem: "com.tristanarkanantapratama.walasri", category: "Audio")
     private var player: AVAudioPlayer?
 
     func play(volume: Float = 0.85) {
