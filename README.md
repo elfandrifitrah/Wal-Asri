@@ -9,11 +9,12 @@
 [![macOS 14+](https://img.shields.io/badge/macOS-14%20Sonoma%2B-0f172a?logo=apple&logoColor=white)](https://github.com/elfandrifitrah/waqtu)
 [![Universal Binary](https://img.shields.io/badge/Arch-Apple%20Silicon%20%26%20Intel-1e3a8a)](#user-guide-install--run-via-terminal)
 [![Swift 6](https://img.shields.io/badge/Swift-6.0-f97316?logo=swift&logoColor=white)](Package.swift)
-[![Idle Memory](https://img.shields.io/badge/Idle%20RAM-~18%20MB-15803d)](#performance)
+[![Idle Memory](https://img.shields.io/badge/Idle%20RAM-~17%20MB-15803d)](#performance)
+[![Metal GPU](https://img.shields.io/badge/Live%20Earth-Metal%20GPU-2563eb)](#real-time-satellite-earth)
 [![Privacy](https://img.shields.io/badge/Tracking-Zero%20%7C%20Offline-0d9488)](docs/PRIVACY_POLICY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569)](LICENSE)
 
-[User Guide](#user-guide-install--run-via-terminal) · [Features](#features) · [Performance](#performance) · [Shortcuts](#shortcuts--controls) · [Build from Source](#build--verify-locally)
+[User Guide](#user-guide-install--run-via-terminal) · [Live Earth](#real-time-satellite-earth) · [Features](#features) · [Performance](#performance) · [Shortcuts](#shortcuts--controls) · [Build from Source](#build--verify-locally)
 
 </div>
 
@@ -38,7 +39,7 @@ curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/install.s
 ```
 
 What this does automatically:
-1. Downloads and verifies the Universal disk image (`Waqtu-1.0.0.dmg`, `1.9 MB`).
+1. Downloads and verifies the Universal disk image (`Waqtu-1.0.0.dmg`, `2.0 MB`).
 2. Installs `Waqtu.app` into `/Applications`.
 3. Clears the macOS quarantine flag so it opens cleanly without Gatekeeper warnings.
 4. Launches **Waqtu** automatically.
@@ -74,29 +75,44 @@ On first launch, follow the 3 short setup screens:
 
 ---
 
+## Real-Time Satellite Earth
+
+When you expand the floating pill, Waqtu renders a **live GPU-accelerated 3D Earth** (Apple Metal) centered over your selected city. It tracks the real astronomical Sun position in real time — glowing golden satellite city lights at night, a warm sunrise/sunset terminator sweeping East → West, and sunlit oceans & drifting clouds by day — and releases GPU memory completely the moment you collapse back to the pill.
+
+<div align="center">
+
+| Night (21:50 WIB · Bekasi) | Sunrise (05:38 WIB · Bekasi) | Day (12:00 WIB · Bekasi) |
+| :---: | :---: | :---: |
+| <img src="docs/assets/earth-night.png" alt="Waqtu Satellite Earth at Night over Bekasi" width="230" /> | <img src="docs/assets/earth-sunrise.png" alt="Waqtu Satellite Earth at Sunrise over Bekasi" width="230" /> | <img src="docs/assets/earth-day.png" alt="Waqtu Satellite Earth at Daytime over Bekasi" width="230" /> |
+
+</div>
+
+---
+
 ## Features
 
 | | |
 |---|---|
-| **Floating Desktop Pill** | Compact frosted-glass pill that floats across all Spaces and full-screen apps without stealing keyboard focus. Pin it **Always on Top**, **Desktop Wallpaper level**, or hide to the **Menu Bar**. |
+| **Floating Desktop Pill** | Compact deep dark-glass pill that floats across all Spaces and full-screen apps without stealing keyboard focus. Pin it **Always on Top**, **Desktop Wallpaper level**, or hide to the **Menu Bar**. |
+| **Live Satellite Earth Backdrop** | GPU Metal 3D globe in the expanded card showing real-time Earth rotation, day/night terminator, glowing night city lights, drifting clouds, and a pulsing beacon on your city — freed automatically when collapsed. |
 | **Shalat-Aware Focus** | Plain-language **Focus / Rest** timer with a Core Animation progress ring. Warns if a session overlaps an upcoming Fardhu prayer (offering to trim to prayer time) and auto-pauses when prayer arrives. |
 | **100% Offline Prayer Math** | Powered by pinned [Adhan-Swift 1.5.0](https://github.com/batoulapps/adhan-swift). Defaults to **Kemenag RI**, plus MUIS, JAKIM, MWL, ISNA, Umm al-Qura, Egyptian, Karachi, Turkey, Dubai, high-latitude rules, Friday **Jumu'ah** early reminder, optional Imsak/Sunrise/Dhuha, and ±30 min offsets. |
-| **Clear for Every Age** | Designed to be understood at a glance by kids and grandparents alike: **SF Pro Rounded**, monospaced digits, prayer icons + names + soft colors, **S / M / L / XL** sizing, Solid Background mode, VoiceOver support, and **English + Bahasa Indonesia**. |
-| **Respectful Alerts** | Configurable pre-reminder + on-time arrival card with a self-made gentle chime or silent visual glow, timed **Mute** (1 hour / next prayer / indefinite), and **late-wake silence** if your Mac was asleep. |
+| **Clear for Every Age** | Designed to be understood at a glance by kids and grandparents alike: **SF Pro Rounded**, monospaced digits, always-colorful prayer icons & times (even after Isya), **S / M / L / XL** sizing, unified dark-glass Settings/Onboarding/About, VoiceOver support, and **English + Bahasa Indonesia**. |
+| **Respectful Alerts** | Configurable pre-reminder + on-time arrival card (with 1-click **Preview card** in Settings), self-made gentle chime or silent visual glow, timed **Mute** (1 hour / next prayer / indefinite), and **late-wake silence** if your Mac was asleep. |
 | **Private & Sandboxed** | macOS **App Sandbox** + Hardened Runtime with exact least-privilege entitlements, reduced-accuracy one-shot location rounded to 2 decimals, `PrivacyInfo.xcprivacy` (`Data Not Collected`), and zero analytics. |
 
 ---
 
 ## Performance
 
-The always-on pill and menu bar are built in **plain AppKit + Core Animation** with event-driven one-shot timers (zero polling when idle). Settings, Onboarding, and About use **SwiftUI**, instantiated lazily on open and released on close.
+The always-on pill and menu bar are built in **plain AppKit + Core Animation** with event-driven one-shot timers (zero polling when idle). The Metal Earth backdrop and SwiftUI Settings/Onboarding/About windows are created lazily on open and released on close.
 
 | Metric | Budget | Verified Result (Apple Silicon) |
 |---|---|---|
-| **Idle memory (pill only)** | `< 25 MB` | **`18.0 MB`** physical footprint (`footprint`) |
+| **Idle memory (pill only)** | `< 25 MB` | **`17.0 MB`** physical footprint (`footprint`) |
 | **Idle CPU** | `~0%` | **`0.0%`** (zero wakeups between events) |
-| **Universal DMG size** | `< 5 MB` | **`1.9 MB`** (`arm64` + `x86_64`) |
-| **Core logic test suite** | All passing | **`34 / 34`** assertions passing |
+| **Universal DMG size** | `< 5 MB` | **`2.0 MB`** (`arm64` + `x86_64`) |
+| **Core logic test suite** | All passing | **`37 / 37`** assertions passing |
 | **Sandbox & Privacy audit** | Least privilege | **`PASS`** (`scripts/check_entitlements.sh`) |
 
 ---
@@ -123,7 +139,7 @@ The always-on pill and menu bar are built in **plain AppKit + Core Animation** w
 git clone https://github.com/elfandrifitrah/waqtu.git
 cd waqtu
 
-# Run core domain unit tests (34 assertions)
+# Run core domain unit tests (37 assertions)
 swift run ShalatCoreTestRunner
 
 # Build Waqtu.app for your current Mac architecture
