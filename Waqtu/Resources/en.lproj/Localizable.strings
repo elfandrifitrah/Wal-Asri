@@ -136,6 +136,7 @@
 
 /* About */
 "about.version" = "Version %@";
+"about.author" = "Built by PapaTristan · Love from Bekasi ❤️";
 "about.privacy" = "100% offline prayer calculation. No tracking. Data stays on your Mac.";
 "about.acknowledgements" = "Acknowledgements";
 "about.adhan_credit" = "Prayer time calculations powered by Adhan-Swift (MIT License, Copyright © 2016 Batoul Apps).";

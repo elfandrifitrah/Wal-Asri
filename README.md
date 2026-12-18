@@ -166,3 +166,7 @@ curl -fsSL https://raw.githubusercontent.com/elfandrifitrah/waqtu/main/uninstall
 - **Privacy Policy:** [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) — No servers, no telemetry, no accounts.
 - **Prayer Time Math:** Powered by [Adhan-Swift](https://github.com/batoulapps/adhan-swift) (MIT License, Copyright © 2016 Batoul Apps).
 - **Disclaimer:** Prayer times are calculated mathematically; please verify with your local mosque or regional authority (e.g. Kemenag RI) and adjust minute offsets under **Settings → Advanced** if needed.
+
+---
+
+<p align="center">Built by <strong>PapaTristan</strong> · Love from Bekasi ❤️</p>

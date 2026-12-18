@@ -136,6 +136,7 @@
 
 /* About */
 "about.version" = "Versi %@";
+"about.author" = "Built by PapaTristan · Love from Bekasi ❤️";
 "about.privacy" = "Perhitungan shalat 100% offline. Tanpa pelacakan. Data tetap di Mac Anda.";
 "about.acknowledgements" = "Lisensi & Kredit";
 "about.adhan_credit" = "Perhitungan waktu shalat menggunakan Adhan-Swift (Lisensi MIT, Copyright © 2016 Batoul Apps).";

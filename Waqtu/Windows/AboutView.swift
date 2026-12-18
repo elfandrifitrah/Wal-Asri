@@ -19,6 +19,10 @@ struct AboutView: View {
                 .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
 
+            Text(L10n.tr("about.author"))
+                .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                .foregroundStyle(.primary)
+
             Text(L10n.tr("about.privacy"))
                 .font(.system(.body, design: .rounded))
                 .multilineTextAlignment(.center)
@@ -47,7 +51,7 @@ struct AboutView: View {
 
             Spacer()
         }
-        .frame(width: 420, height: 390)
+        .frame(width: 420, height: 420)
     }
 
     private static let adhanMITLicense = """
