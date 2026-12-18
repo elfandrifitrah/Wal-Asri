@@ -170,5 +170,22 @@ runTest("Settings clamping, 2-decimal coordinate rounding, and corrupt JSON fall
     check(store.loadSettings() == AppSettings(), "Corrupt JSON falls back cleanly to defaults")
 }
 
+// 8. Real-time SolarPosition for Bekasi (night, sunrise, noon)
+runTest("SolarPosition accurately places Bekasi in night at 21:42 WIB, near sunrise at 05:35 WIB, and day at 12:00 WIB") {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "Asia/Jakarta")!
+    let nightDate = cal.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 21, minute: 42))!
+    let sunriseDate = cal.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 5, minute: 38))!
+    let noonDate = cal.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 12, minute: 0))!
+
+    let nightElev = SolarPosition.solarElevation(latitude: -6.24, longitude: 107.00, at: nightDate)
+    let sunriseElev = SolarPosition.solarElevation(latitude: -6.24, longitude: 107.00, at: sunriseDate)
+    let noonElev = SolarPosition.solarElevation(latitude: -6.24, longitude: 107.00, at: noonDate)
+
+    check(nightElev < -30.0, "Bekasi at 21:42 WIB must be deep night (got \(nightElev)°)")
+    check(abs(sunriseElev) < 5.0, "Bekasi at 05:38 WIB must be near sunrise horizon (got \(sunriseElev)°)")
+    check(noonElev > 60.0, "Bekasi at 12:00 WIB must be high midday sun (got \(noonElev)°)")
+}
+
 print("\nSummary: \(passed) assertions passed, \(failed) failed.")
 exit(failed == 0 ? 0 : 1)

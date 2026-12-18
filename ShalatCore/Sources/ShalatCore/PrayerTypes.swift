@@ -135,6 +135,7 @@ public struct SavedLocation: Codable, Equatable, Hashable, Sendable {
     /// Built-in offline fallback cities so the app works completely offline without GPS.
     public static let offlineCities: [SavedLocation] = [
         .jakarta,
+        SavedLocation(cityName: "Bekasi", countryName: "Indonesia", latitude: -6.24, longitude: 107.00, timeZoneIdentifier: "Asia/Jakarta"),
         SavedLocation(cityName: "Bandung", countryName: "Indonesia", latitude: -6.91, longitude: 107.61, timeZoneIdentifier: "Asia/Jakarta"),
         SavedLocation(cityName: "Surabaya", countryName: "Indonesia", latitude: -7.25, longitude: 112.75, timeZoneIdentifier: "Asia/Jakarta"),
         SavedLocation(cityName: "Yogyakarta", countryName: "Indonesia", latitude: -7.80, longitude: 110.37, timeZoneIdentifier: "Asia/Jakarta"),

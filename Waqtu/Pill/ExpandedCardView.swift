@@ -24,6 +24,7 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
 
     private let visualEffect = NSVisualEffectView()
     private let tintLayer = CALayer()
+    private var earthBackdrop: EarthBackdropView?
     private let borderLayer = CAShapeLayer()
     private let dragHandle = NSView()
     private let stack = NSStackView()
@@ -79,6 +80,16 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
 
         tintLayer.cornerRadius = radius
         visualEffect.layer?.addSublayer(tintLayer)
+
+        if !settings.solidBackground && !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
+            let earth = EarthBackdropView(location: settings.location)
+            earth.wantsLayer = true
+            earth.layer?.cornerRadius = radius
+            earth.layer?.masksToBounds = true
+            earth.alphaValue = CGFloat(settings.pillOpacity)
+            addSubview(earth)
+            self.earthBackdrop = earth
+        }
 
         borderLayer.fillColor = NSColor.clear.cgColor
         borderLayer.lineWidth = 1.2
@@ -668,6 +679,7 @@ final class ExpandedCardView: NSView, NSTextFieldDelegate {
     private func updateLayers() {
         let radius: CGFloat = 18
         visualEffect.frame = bounds
+        earthBackdrop?.frame = bounds
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         tintLayer.frame = bounds

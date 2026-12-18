@@ -42,7 +42,9 @@ let package = Package(
                 .linkedFramework("UserNotifications"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("ServiceManagement"),
-                .linkedFramework("Carbon")
+                .linkedFramework("Carbon"),
+                .linkedFramework("Metal"),
+                .linkedFramework("QuartzCore")
             ]
         ),
         .executableTarget(
