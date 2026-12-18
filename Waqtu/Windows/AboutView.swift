@@ -8,50 +8,61 @@ struct AboutView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "moon.stars.fill")
-                .font(.system(size: 46))
-                .foregroundStyle(.orange)
-                .padding(.top, 12)
+                .font(.system(size: 36, weight: .semibold))
+                .foregroundStyle(WaqtuStyle.accent)
+                .frame(width: 68, height: 68)
+                .background(WaqtuStyle.accent.opacity(0.18), in: Circle())
+                .padding(.top, 14)
 
             Text(L10n.tr("app.name"))
                 .font(.system(.title2, design: .rounded).bold())
+                .foregroundStyle(WaqtuStyle.primaryText)
 
             Text(L10n.tr("about.version", versionString))
                 .font(.system(.subheadline, design: .rounded))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WaqtuStyle.secondaryText)
 
             Text(L10n.tr("about.author"))
                 .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(WaqtuStyle.primaryText)
 
             Text(L10n.tr("about.privacy"))
                 .font(.system(.body, design: .rounded))
+                .foregroundStyle(WaqtuStyle.secondaryText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 16)
 
             Divider()
+                .overlay(WaqtuStyle.borderStroke)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.tr("about.acknowledgements"))
                     .font(.system(.headline, design: .rounded))
+                    .foregroundStyle(WaqtuStyle.primaryText)
 
                 Text(L10n.tr("about.adhan_credit"))
                     .font(.system(.caption, design: .rounded))
+                    .foregroundStyle(WaqtuStyle.secondaryText)
 
                 ScrollView {
                     Text(Self.adhanMITLicense)
                         .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WaqtuStyle.secondaryText)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(height: 110)
                 .padding(8)
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+                .background(WaqtuStyle.cardFill.opacity(0.92), in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(WaqtuStyle.borderStroke, lineWidth: 1))
             }
             .padding(.horizontal, 18)
 
             Spacer()
         }
-        .frame(width: 420, height: 420)
+        .frame(width: 420, height: 440)
+        .background(WaqtuStyle.canvasGradient.ignoresSafeArea())
+        .tint(WaqtuStyle.accent)
+        .preferredColorScheme(.dark)
     }
 
     private static let adhanMITLicense = """

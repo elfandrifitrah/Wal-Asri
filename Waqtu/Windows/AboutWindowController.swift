@@ -8,12 +8,13 @@ final class AboutWindowController: NSWindowController, NSWindowDelegate {
     init(onClose: @escaping () -> Void) {
         self.onCloseCallback = onClose
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 420),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 440),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: true
         )
         window.title = L10n.tr("menu.about")
+        WaqtuStyle.applyWindowChrome(window)
         window.center()
         window.isReleasedWhenClosed = false
         super.init(window: window)

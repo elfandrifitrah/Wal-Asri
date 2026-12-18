@@ -21,16 +21,15 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 14) {
                 // 1. Location
                 settingCard {
                     HStack {
-                        Label(L10n.tr("settings.location"), systemImage: "mappin.and.ellipse")
-                            .font(.system(.headline, design: .rounded))
+                        sectionHeader(L10n.tr("settings.location"), symbol: "mappin.and.ellipse", color: WaqtuStyle.accent)
                         Spacer()
                         Text(draft.location.displayLabel)
                             .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(WaqtuStyle.secondaryText)
                     }
 
                     HStack(spacing: 10) {
@@ -98,8 +97,7 @@ struct SettingsView: View {
                 // 2. Reminder Sound
                 settingCard {
                     HStack {
-                        Label(L10n.tr("settings.sound"), systemImage: "bell.fill")
-                            .font(.system(.headline, design: .rounded))
+                        sectionHeader(L10n.tr("settings.sound"), symbol: "bell.fill", color: Color(red: 0.957, green: 0.247, blue: 0.369))
                         Spacer()
                         Button(L10n.tr("settings.preview_alert")) {
                             coordinator.previewPrayerAlert()
@@ -122,8 +120,7 @@ struct SettingsView: View {
 
                 // 3. Remind Me Before
                 settingCard {
-                    Label(L10n.tr("settings.remind_before"), systemImage: "clock.badge.checkmark")
-                        .font(.system(.headline, design: .rounded))
+                    sectionHeader(L10n.tr("settings.remind_before"), symbol: "clock.badge.checkmark", color: Color(red: 0.984, green: 0.749, blue: 0.141))
 
                     Picker(L10n.tr("settings.remind_before"), selection: $draft.preReminderMinutes) {
                         Text(L10n.tr("settings.off")).tag(0)
@@ -151,8 +148,7 @@ struct SettingsView: View {
 
                 // 4. Focus Length
                 settingCard {
-                    Label(L10n.tr("settings.focus_length"), systemImage: "timer")
-                        .font(.system(.headline, design: .rounded))
+                    sectionHeader(L10n.tr("settings.focus_length"), symbol: "timer", color: WaqtuStyle.emerald)
 
                     Picker("", selection: Binding(
                         get: { draft.focusPreset },
@@ -183,8 +179,7 @@ struct SettingsView: View {
 
                 // 5. Size & Readability
                 settingCard {
-                    Label(L10n.tr("settings.size"), systemImage: "textformat.size")
-                        .font(.system(.headline, design: .rounded))
+                    sectionHeader(L10n.tr("settings.size"), symbol: "textformat.size", color: Color(red: 0.655, green: 0.545, blue: 0.980))
 
                     Picker("", selection: $draft.pillSize) {
                         Text(L10n.tr("size.small")).tag(PillSize.small)
@@ -272,12 +267,12 @@ struct SettingsView: View {
                     .padding(.top, 10)
                 }
                 .font(.system(.headline, design: .rounded))
-                .padding(14)
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(WaqtuStyle.primaryText)
+                .darkGlassCard()
 
                 Text(L10n.tr("settings.disclaimer"))
                     .font(.system(.caption, design: .rounded))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(WaqtuStyle.secondaryText)
                     .padding(.horizontal, 4)
 
                 // About Waqtu row (always reachable from Settings)
@@ -285,9 +280,10 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.tr("app.name"))
                             .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                            .foregroundStyle(WaqtuStyle.primaryText)
                         Text(L10n.tr("about.author"))
                             .font(.system(.caption, design: .rounded))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(WaqtuStyle.secondaryText)
                     }
                     Spacer()
                     Button(L10n.tr("menu.about")) {
@@ -295,11 +291,13 @@ struct SettingsView: View {
                     }
                     .controlSize(.small)
                 }
-                .padding(14)
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+                .darkGlassCard()
             }
             .padding(18)
         }
+        .background(WaqtuStyle.canvasGradient.ignoresSafeArea())
+        .tint(WaqtuStyle.accent)
+        .preferredColorScheme(.dark)
         .frame(width: 520, height: 620)
         .onChange(of: draft) { _, newValue in
             coordinator.applySettings(newValue)
@@ -312,13 +310,25 @@ struct SettingsView: View {
     }
 
     @ViewBuilder
+    private func sectionHeader(_ title: String, symbol: String, color: Color) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(color)
+                .frame(width: 24, height: 24)
+                .background(color.opacity(0.20), in: Circle())
+            Text(title)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(WaqtuStyle.primaryText)
+        }
+    }
+
+    @ViewBuilder
     private func settingCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             content()
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+        .darkGlassCard()
     }
 
     private func offsetStepper(_ label: String, value: Binding<Int>) -> some View {

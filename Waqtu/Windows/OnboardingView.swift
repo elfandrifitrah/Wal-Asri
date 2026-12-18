@@ -28,7 +28,7 @@ struct OnboardingView: View {
             HStack(spacing: 8) {
                 ForEach(1...3, id: \.self) { idx in
                     Capsule()
-                        .fill(idx == step ? Color.accentColor : Color.secondary.opacity(0.25))
+                        .fill(idx == step ? WaqtuStyle.accent : Color.white.opacity(0.20))
                         .frame(width: idx == step ? 24 : 8, height: 8)
                 }
             }
@@ -76,6 +76,9 @@ struct OnboardingView: View {
             .padding(.bottom, 16)
         }
         .frame(width: 460, height: 470)
+        .background(WaqtuStyle.canvasGradient.ignoresSafeArea())
+        .tint(WaqtuStyle.accent)
+        .preferredColorScheme(.dark)
         .onDisappear {
             citySearch.teardown()
             locationService?.cancel()
@@ -161,7 +164,7 @@ struct OnboardingView: View {
                 }
             }
             .frame(maxHeight: 115)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+            .darkGlassCard(cornerRadius: 12, padding: 6)
         }
     }
 
@@ -230,9 +233,7 @@ struct OnboardingView: View {
                 tourRow(symbol: "play.circle.fill", color: .green, text: L10n.tr("onboarding.step3.hint2"))
                 tourRow(symbol: "rectangle.expand.vertical", color: .blue, text: L10n.tr("onboarding.step3.hint3"))
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+            .darkGlassCard(cornerRadius: 12, padding: 14)
 
             // Explicit opt-in per App Store Guideline 2.4.5 (unchecked by default)
             Toggle(L10n.tr("settings.open_at_login"), isOn: $draft.launchAtLogin)
@@ -258,11 +259,11 @@ struct OnboardingView: View {
             .frame(height: 112)
             .background(
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(selected ? Color.accentColor.opacity(0.14) : Color(nsColor: .controlBackgroundColor))
+                    .fill(selected ? WaqtuStyle.accent.opacity(0.18) : WaqtuStyle.cardFill.opacity(0.92))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(selected ? Color.accentColor : Color.secondary.opacity(0.2), lineWidth: selected ? 2 : 1)
+                    .stroke(selected ? WaqtuStyle.accent : WaqtuStyle.borderStroke, lineWidth: selected ? 2 : 1)
             )
         }
         .buttonStyle(.plain)

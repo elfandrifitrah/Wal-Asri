@@ -14,6 +14,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             defer: true
         )
         window.title = L10n.tr("settings.title")
+        WaqtuStyle.applyWindowChrome(window)
         window.center()
         window.isReleasedWhenClosed = false
         super.init(window: window)
